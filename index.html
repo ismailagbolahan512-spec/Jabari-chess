@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#17123a"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><style>html{color-scheme:light}body{margin:0}</style></head><body><title>Road to 1800</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#17123a"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><style>html{color-scheme:light}body{margin:0}</style></head><body><title>Road to 3000</title>
 <meta name="claude:search" content="A chess coach with an AI teacher called Jabari, an 18-week course for complete beginners and a training plan for rated players. It has interactive lessons,  tactics puzzles that explain every answer, a walkthrough of every move in a game, games against a computer opponent where each of your moves is graded with a reason, a reviewer for pasted PGN games from any chess site, and a year plan with a rating tracker.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
@@ -251,9 +251,9 @@ select, input[type=number] { font: inherit; padding: 10px 12px; border-radius: 1
 </style>
 <div class="wrap">
 <header class="top">
-  <div class="brand"><span class="blive" id="hdrAvatar" aria-hidden="true"></span><div><h1>Road to 1800</h1><p>Rapid chess coach</p></div></div>
+  <div class="brand"><span class="blive" id="hdrAvatar" aria-hidden="true"></span><div><h1>Road to 3000</h1><p>Rapid chess coach</p></div></div>
   <div class="goalbox"><div class="seg" role="group" aria-label="Explanation level"><button type="button" id="modeBeg" aria-pressed="true">Beginner</button><button type="button" id="modeStd" aria-pressed="false">Standard</button></div><span class="chip" id="engChip">Engine: starting</span></div>
-  <div class="goal"><div class="nums"><span id="goalNow">1040</span><small>now</small><span id="goalTarget">1800</span><small>goal</small></div><div class="bar"><i id="goalBar"></i></div></div>
+  <div class="goal"><div class="nums"><span id="goalNow">1040</span><small>now</small><span id="goalTarget">3000</span><small>goal</small></div><div class="bar"><i id="goalBar"></i></div></div>
 </header>
 
 <section id="v-learn" class="view" hidden>
@@ -332,7 +332,7 @@ select, input[type=number] { font: inherit; padding: 10px 12px; border-radius: 1
 <section id="v-plan" class="view" hidden>
   <div class="split">
     <div class="stack">
-      <div class="card"><h2 id="planTitle">1040 to 1800</h2><div id="planSummary" style="margin-top:10px"></div><div id="chart"></div>
+      <div class="card"><h2 id="planTitle">1040 to 3000</h2><div id="planSummary" style="margin-top:10px"></div><div id="chart"></div>
         <div class="ratein"><input type="number" id="rateIn" inputmode="numeric" placeholder="Today's rapid rating" aria-label="Rapid rating"><button type="button" class="btn primary" id="rateAdd" style="border:0">Log rating</button></div>
         <p class="note" id="rateMsg"></p><ul class="ratelist" id="ratingList"></ul>
         <p class="small" id="planNote" style="margin-top:8px"></p></div>
@@ -4038,9 +4038,9 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var GLYPH = { k: '\u265A', q: '\u265B', r: '\u265C', b: '\u265D', n: '\u265E', p: '\u265F' };
   var PNAME = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
-  var DEFAULT_GOAL = { start: 1040, target: 1800, startDate: '2026-12-20', endDate: '2027-12-31' };
+  var DEFAULT_GOAL = { start: 1040, target: 3000, startDate: '2026-12-20', endDate: '2027-12-31' };
   function G() {
-    if (S.goal) return S.goal;
+    if (S.goal) { if (S.goal.target === 1800) S.goal.target = 3000; return S.goal; }
     if (S.track === 'climb') return DEFAULT_GOAL;
     var t = today(); return { start: 400, target: 1000, startDate: t, endDate: addDays(t, 84) };
   }
@@ -4420,7 +4420,9 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
     { name: 'Beginner', desc: 'Makes simple mistakes. Good for warming up.', kind: 'b', lv: 0 },
     { name: 'Easy', desc: 'Sees one-move threats, misses plans.', kind: 'b', lv: 1 },
     { name: 'Club', desc: 'Stockfish held back to about 1400. Punishes loose pieces.', kind: 'sf', elo: 1400, lv: 2 },
-    { name: 'Strong', desc: 'Stockfish held back to about 1800, your goal level.', kind: 'sf', elo: 1800, lv: 3 }
+    { name: 'Strong', desc: 'Stockfish held back to about 1800.', kind: 'sf', elo: 1800, lv: 3 },
+    { name: 'Master', desc: 'Stockfish held back to about 2400. Rarely drops a piece.', kind: 'sf', elo: 2400, lv: 3 },
+    { name: 'Maximum', desc: 'Stockfish at its top setting, about 3190 on its own scale. Expect to lose.', kind: 'sf', elo: 3190, lv: 3 }
   ];
   var P = { ch: null, color: 'w', level: 1, over: false, sel: null, busy: false, last: [], log: [], hintStage: 0, hintMove: null, board: null, pgn: '', lastR: null };
   P.board = new Board($('#pBoard'), onTapPlay);
@@ -5002,7 +5004,9 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
   var PHASES = [
     { name: 'Stop dropping material', range: '1040 to about 1250', items: ['Run the safety scan before every move: what can they capture, what can I capture?', 'Learn the five core tactics: fork, pin, skewer, discovered attack, back-rank mate', 'Open with the principles: centre pawns, develop knights then bishops, castle by move 10', 'Basic mates: queen and king, two rooks, king and rook'] },
     { name: 'Win material and convert it', range: '1250 to about 1500', items: ['Pick one opening setup as White and one reply to 1.e4 and to 1.d4 as Black', 'Trading when ahead, and avoiding trades when behind', 'King and pawn endgames: opposition and the square rule', 'Spot your opponent\'s threat first, then your move'] },
-    { name: 'Think before you move', range: '1500 to 1800', items: ['Candidate moves: write down three before choosing', 'Rook endgames: Lucena and Philidor positions', 'Pawn structure and plans in quiet middlegames', 'Clock habits: no move under 10 seconds in rapid unless it is forced'] }
+    { name: 'Think before you move', range: '1500 to 1800', items: ['Candidate moves: write down three before choosing', 'Rook endgames: Lucena and Philidor positions', 'Pawn structure and plans in quiet middlegames', 'Clock habits: no move under 10 seconds in rapid unless it is forced'] },
+    { name: 'Expert', range: '1800 to about 2200', items: ['Build a real opening repertoire for both colours and learn the ideas behind each line, not only the moves', 'Calculate 3 to 5 moves deep on every critical move; train with long puzzles and visualisation', 'Study endgames properly: rook endings, opposite-coloured bishops, king and pawn theory', 'Play slower games, then check each one against an engine and a stronger coach or player'] },
+    { name: 'Master level', range: '2200 to 3000', items: ['Deep opening preparation with engine and database work', 'Strategy at master level: prophylaxis, long-term pawn structure and piece activity', 'Study classic games and the endgame studies of strong players', 'Regular tournament play against strong opposition; this stage normally takes years, not months'] }
   ];
   function dateFrac(d) { var g = G(); return (dayNum(d) - dayNum(g.startDate)) / Math.max(1, dayNum(g.endDate) - dayNum(g.startDate)); }
   function currentRating() { var r = S.ratings; return r.length ? r[r.length - 1].r : G().start; }
@@ -5114,7 +5118,7 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
     $$('#todayList input').forEach(function (b) { b.addEventListener('change', function () {
       var key = today(); S.checks[key] = S.checks[key] || {}; S.checks[key][b.getAttribute('data-k')] = b.checked; save(); renderPlan();
     }); });
-    var ph = currentRating() < 1250 ? 0 : currentRating() < 1500 ? 1 : 2;
+    var ph = currentRating() < 1250 ? 0 : currentRating() < 1500 ? 1 : currentRating() < 1800 ? 2 : currentRating() < 2200 ? 3 : 4;
     $('#phases').innerHTML = PHASES.map(function (p, i) {
       return '<div class="phase' + (i === ph ? ' now' : '') + '"><h4>' + p.name + (i === ph ? ' <span class="chip ok">you are here</span>' : '') + '</h4><p class="small">' + p.range + '</p><ul>' + p.items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
     }).join('');

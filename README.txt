@@ -1,4 +1,4 @@
-Road to 1800 with Jabari: standalone version
+Road to 3000 with Jabari: standalone version
 No account, no Claude, no server code. It is plain static files.
 
 HOST IT (free, about 2 minutes)
