@@ -2673,7 +2673,7 @@ window.Chess = Chess;
 </script><script>/* Stockfish 19 (lite, single thread) over UCI in a Web Worker. Everything resolves, nothing throws: callers fall back to the built-in engine. */
 (function (root) {
   'use strict';
-  var JS = 'stockfish-19-lite-single.js', WASM = 'stockfish-19-lite-single.wasm';
+  function make(JS, WASM, bootMs) {
   var worker = null, state = 'idle', initP = null, chain = Promise.resolve(), pending = null, listeners = [];
 
   function abs(u) { try { return new URL(u, document.baseURI).href; } catch (e) { return u; } }
@@ -2698,7 +2698,7 @@ window.Chess = Chess;
         w.onerror = function () { finish(false); };
         w.postMessage('uci');
       }
-      timer = setTimeout(function () { finish(false); }, 15000);
+      timer = setTimeout(function () { finish(false); }, bootMs || 15000);
       try {
         if (mode === 'direct') {
           w = new Worker(JS); boot();
@@ -2767,14 +2767,18 @@ window.Chess = Chess;
   function play(fen, elo, movetime, full) {
     /* full: no strength limit at all, Stockfish plays its best move for the whole movetime */
     var lim = full ? ['setoption name UCI_LimitStrength value false'] : ['setoption name UCI_LimitStrength value true', 'setoption name UCI_Elo value ' + elo];
-    var cmds = ['setoption name MultiPV value 1'].concat(lim, ['position fen ' + fen, 'go movetime ' + (movetime || 350)]);
+    var cmds = ['setoption name MultiPV value 1'].concat(full ? ['setoption name Hash value 64'] : [], lim, ['position fen ' + fen, 'go movetime ' + (movetime || 350)]);
     return run(cmds, /^bestmove/, (movetime || 350) + 6000).then(function (lines) {
       if (!lines) return null;
       var last = lines[lines.length - 1], m = /bestmove (\S+)/.exec(last);
       return m && m[1] !== '(none)' ? m[1] : null;
     });
   }
-  root.SF = { init: init, analyse: analyse, play: play, onState: onState, state: function () { return state; }, cpOf: cpOf };
+  return { init: init, analyse: analyse, play: play, onState: onState, state: function () { return state; }, cpOf: cpOf };
+  }
+  root.SF = make('stockfish-19-lite-single.js', 'stockfish-19-lite-single.wasm');
+  /* the big engine (full network, about 100 MB) is only downloaded when the Hardest level is picked */
+  root.SFBIG = make('stockfish-19-single.js', 'stockfish-19-single.wasm', 240000);
 })(window);
 
 </script><script>/* Coach: judges a move with Stockfish (or the built-in engine) and writes a long explanation from the engine's own lines. */
@@ -4425,7 +4429,8 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
     { name: 'Strong', desc: 'Stockfish held back to about 1800.', kind: 'sf', elo: 1800, lv: 3 },
     { name: 'Master', desc: 'Stockfish held back to about 2400. Rarely drops a piece.', kind: 'sf', elo: 2400, lv: 3 },
     { name: 'Maximum', desc: 'Stockfish with no strength limit, 3 seconds a move. Expect to lose.', kind: 'sf', full: true, ms: 3000, lv: 3 },
-    { name: 'Ultimate', desc: 'Stockfish with no limit and 12 seconds a move. The strongest opponent here, so each reply is slow.', kind: 'sf', full: true, ms: 12000, lv: 3 }
+    { name: 'Ultimate', desc: 'Stockfish with no limit and 12 seconds a move. The strongest opponent here, so each reply is slow.', kind: 'sf', full: true, ms: 12000, lv: 3 },
+    { name: 'Hardest', desc: 'The full Stockfish 19 with its big network, no limit, 30 seconds a move. It downloads about 100 MB the first time you pick it, so use Wi-Fi.', kind: 'sf', full: true, big: true, ms: 30000, lv: 3 }
   ];
   var P = { ch: null, color: 'w', level: 1, over: false, sel: null, busy: false, last: [], log: [], hintStage: 0, hintMove: null, board: null, pgn: '', lastR: null };
   P.board = new Board($('#pBoard'), onTapPlay);
@@ -4510,7 +4515,9 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
     }
     function builtin() { later(function () { apply(E.pickMove(fen, L.lv)); }, 30); }
     if (L.kind === 'sf' && SF.state() === 'ready') {
-      SF.play(fen, L.elo, L.ms || 400, L.full).then(function (u) { if (u) apply({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }); else builtin(); });
+      var eng = Promise.resolve(SF);
+      if (L.big) { setStatus('Getting the big Stockfish ready (about 100 MB, first time only)...'); eng = SFBIG.init().then(function (ok) { if (!ok) setStatus('The big engine could not load here, so Ultimate-strength Stockfish is playing instead.'); return ok ? SFBIG : SF; }); }
+      eng.then(function (X) { if (L.ms > 1000) setStatus('Stockfish is thinking for about ' + Math.round((X === SFBIG ? L.ms : Math.min(L.ms, 12000)) / 1000) + ' seconds...'); return X.play(fen, L.elo, X === SFBIG ? L.ms : Math.min(L.ms || 400, 12000), L.full); }).then(function (u) { if (u) apply({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }); else builtin(); });
     } else builtin();
   }
   function showOpp(fen, mv) {
