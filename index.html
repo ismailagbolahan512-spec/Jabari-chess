@@ -2764,9 +2764,11 @@ window.Chess = Chess;
     });
   }
   /* play(fen, elo) -> uci move or null */
-  function play(fen, elo, movetime) {
-    var cmds = ['setoption name MultiPV value 1', 'setoption name UCI_LimitStrength value true', 'setoption name UCI_Elo value ' + elo, 'position fen ' + fen, 'go movetime ' + (movetime || 350)];
-    return run(cmds, /^bestmove/, 8000).then(function (lines) {
+  function play(fen, elo, movetime, full) {
+    /* full: no strength limit at all, Stockfish plays its best move for the whole movetime */
+    var lim = full ? ['setoption name UCI_LimitStrength value false'] : ['setoption name UCI_LimitStrength value true', 'setoption name UCI_Elo value ' + elo];
+    var cmds = ['setoption name MultiPV value 1'].concat(lim, ['position fen ' + fen, 'go movetime ' + (movetime || 350)]);
+    return run(cmds, /^bestmove/, (movetime || 350) + 6000).then(function (lines) {
       if (!lines) return null;
       var last = lines[lines.length - 1], m = /bestmove (\S+)/.exec(last);
       return m && m[1] !== '(none)' ? m[1] : null;
@@ -4422,7 +4424,8 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
     { name: 'Club', desc: 'Stockfish held back to about 1400. Punishes loose pieces.', kind: 'sf', elo: 1400, lv: 2 },
     { name: 'Strong', desc: 'Stockfish held back to about 1800.', kind: 'sf', elo: 1800, lv: 3 },
     { name: 'Master', desc: 'Stockfish held back to about 2400. Rarely drops a piece.', kind: 'sf', elo: 2400, lv: 3 },
-    { name: 'Maximum', desc: 'Stockfish at its top setting, about 3190 on its own scale. Expect to lose.', kind: 'sf', elo: 3190, lv: 3 }
+    { name: 'Maximum', desc: 'Stockfish with no strength limit, 3 seconds a move. Expect to lose.', kind: 'sf', full: true, ms: 3000, lv: 3 },
+    { name: 'Ultimate', desc: 'Stockfish with no limit and 12 seconds a move. The strongest opponent here, so each reply is slow.', kind: 'sf', full: true, ms: 12000, lv: 3 }
   ];
   var P = { ch: null, color: 'w', level: 1, over: false, sel: null, busy: false, last: [], log: [], hintStage: 0, hintMove: null, board: null, pgn: '', lastR: null };
   P.board = new Board($('#pBoard'), onTapPlay);
@@ -4495,6 +4498,7 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
     if (P.over) return;
     var L = LEVELS[P.level], fen = P.ch.fen();
     if (P.ch.history().length) jab('thinking');
+    if (L.ms > 1000) setStatus('Stockfish is thinking for about ' + Math.round(L.ms / 1000) + ' seconds...');
     function apply(m) {
       var mv = m && P.ch.move({ from: m.from, to: m.to, promotion: m.promotion });
       if (!mv) { endGame(); return; }
@@ -4506,7 +4510,7 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
     }
     function builtin() { later(function () { apply(E.pickMove(fen, L.lv)); }, 30); }
     if (L.kind === 'sf' && SF.state() === 'ready') {
-      SF.play(fen, L.elo, 400).then(function (u) { if (u) apply({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }); else builtin(); });
+      SF.play(fen, L.elo, L.ms || 400, L.full).then(function (u) { if (u) apply({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }); else builtin(); });
     } else builtin();
   }
   function showOpp(fen, mv) {
