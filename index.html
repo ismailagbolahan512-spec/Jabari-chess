@@ -248,6 +248,8 @@ select, input[type=number] { font: inherit; padding: 10px 12px; border-radius: 1
 .eyepad button { height: 36px; padding: 0; }
 @media (max-width: 640px) { .labgrid { grid-template-columns: 1fr; } .lab-big { max-width: 260px; margin: 0 auto; } .bstage svg { max-height: 150px; } }
 
+.sq.pre { box-shadow: inset 0 0 0 100px rgba(214, 69, 58, .38), inset 0 0 0 3px #c93a30; }
+
 </style>
 <div class="wrap">
 <header class="top">
@@ -287,7 +289,7 @@ select, input[type=number] { font: inherit; padding: 10px 12px; border-radius: 1
 <section id="v-play" class="view" hidden>
   <div id="pSetup" class="card" style="max-width:560px">
     <h2>Play with a coach</h2>
-    <p class="note">After each move you make, the coach grades it and writes out why. A safety scan under the board shows what your opponent can capture and what you can win. Opponent strengths use Stockfish's own scale, so they will not match the ratings on any chess site exactly.</p>
+    <p class="note">After each move you make, the coach grades it and writes out why. A safety scan under the board shows what your opponent can capture and what you can win. You can premove: while the opponent is thinking, tap one of your pieces and then a square, and it plays as soon as it is your turn if it is still legal. Tap the board again to cancel. Opponent strengths use Stockfish's own scale, so they will not match the ratings on any chess site exactly.</p>
     <div class="label">You play</div>
     <div class="opts" id="colOpts"><button type="button" class="opt on" data-c="w"><b>White</b></button><button type="button" class="opt" data-c="b"><b>Black</b></button><button type="button" class="opt" data-c="r"><b>Random</b></button></div>
     <div class="label">Opponent</div>
@@ -3303,7 +3305,9 @@ window.Chess = Chess;
   /* ---------- parameters ---------- */
   var DEF = { lidL: .14, lidR: .14, squint: 0, wide: 0, lookX: 0, lookY: 0, pupil: 1, browLy: 0, browRy: 0, browLin: 0, browRin: 0, smile: .12, open: 0, width: 1, skew: .25, teeth: 0, press: 0, cheeks: 0, tilt: 0, headX: 0, headY: 0, turn: 0, bodyY: 0, shrug: 0, blink: 0 };
   var NAMES = Object.keys(DEF);
-  var SPRING = { blink: [1000, .9], lookX: [300, .9], lookY: [300, .9], tilt: [120, .72], headX: [120, .72], headY: [120, .72], turn: [140, .8], bodyY: [110, .6], shrug: [120, .75] };
+  var SPRING = { lidL: [420, .85], lidR: [420, .85], squint: [320, .85], wide: [380, .7], browLy: [240, .55], browRy: [240, .55], browLin: [220, .6], browRin: [220, .6], smile: [250, .62], open: [300, .6], width: [240, .7], skew: [240, .7], cheeks: [150, .8], pupil: [260, .7], blink: [1000, .9], lookX: [300, .9], lookY: [300, .9], tilt: [120, .72], headX: [120, .72], headY: [120, .72], turn: [140, .8], bodyY: [110, .6], shrug: [120, .75] };
+  var CLAMP0 = { open: 1, teeth: 1, press: 1, blink: 1, cheeks: 1, squint: 1, wide: 1 }, LID = { lidL: 1, lidR: 1 };
+  var GROUPS = [[0, ['lidL', 'lidR', 'squint', 'wide', 'lookX', 'lookY', 'pupil']], [40, ['tilt', 'headX', 'headY', 'turn', 'bodyY', 'shrug']], [55, ['browLy', 'browRy', 'browLin', 'browRin']], [95, ['smile', 'open', 'width', 'skew', 'teeth', 'press']], [140, ['cheeks']]];
   var HEADP = ['tilt', 'headX', 'headY', 'turn', 'bodyY'];
 
   /* ---------- expressions (data only) ---------- */
@@ -3449,17 +3453,18 @@ window.Chess = Chess;
   var rigs = [], running = false, last = 0, pointerOn = false;
   function Rig(svg) {
     var name = svg.getAttribute('data-exp') || 'idle';
-    this.svg = svg; this.name = name; this.live = svg.hasAttribute('data-live'); this.P = paramsOf(name); this.V = {}; this.B = paramsOf(name); this.M = {}; this.timers = []; this.hold = null; this.movT = []; this.sacc = null;
+    this.svg = svg; this.name = name; this.live = svg.hasAttribute('data-live'); this.P = paramsOf(name); this.V = {}; this.B = paramsOf(name); this.M = {}; this.D = {}; this.stag = []; this.timers = []; this.hold = null; this.movT = []; this.sacc = null;
     var self = this, R = this.R = {}; NAMES.forEach(function (k) { self.V[k] = 0; }); Array.prototype.forEach.call(svg.querySelectorAll('[data-n]'), function (n) { R[n.getAttribute('data-n')] = n; });
-    this.settled = true; this.look = { x: 0, y: 0 }; this.scheduleBlink(); this.scheduleSaccade();
+    this.settled = true; this.look = { x: 0, y: 0 }; this.scheduleBlink(); this.scheduleSaccade(); this.scheduleDrift();
   }
-  Rig.prototype.target = function (k) { return this.B[k] + (this.M[k] || 0); };
+  Rig.prototype.target = function (k) { return this.B[k] + (this.M[k] || 0) + (this.D[k] || 0); };
   Rig.prototype.step = function (dt) {
     var moving = false, k, sp, p, v, t, acc, n = Math.ceil(dt / (1 / 120)), h = dt / n, i;
     for (i = 0; i < NAMES.length; i++) {
       k = NAMES[i]; sp = SPRING[k] || [210, .8]; p = this.P[k]; v = this.V[k]; t = this.target(k);
       if (REDUCED) { sp = [sp[0] * 4, 1]; }
       for (var j = 0; j < n; j++) { acc = sp[0] * (t - p) - 2 * sp[1] * Math.sqrt(sp[0]) * v; v += acc * h; p += v * h; }
+      if (CLAMP0[k] && p < 0) { p = 0; v = 0; } else if (LID[k]) { if (p < -.06) { p = -.06; v = 0; } else if (p > 1) { p = 1; v = 0; } }
       this.P[k] = p; this.V[k] = v; if (Math.abs(t - p) > .004 || Math.abs(v) > .02) moving = true;
     }
     return moving;
@@ -3478,13 +3483,40 @@ window.Chess = Chess;
     var r = this; clearTimeout(this._st); if (REDUCED) return;
     this._st = setTimeout(function () {
       if (!r.svg.isConnected) return;
-      if (!r.lookLocked) { r.M.lookX = (Math.random() - .5) * .24; r.M.lookY = (Math.random() - .5) * .16; kick(); }
+      if (!r.lookLocked) { var th = r.name === 'thinking' ? 3.2 : 1; var nx = (Math.random() - .5) * .24 * th, ny = (Math.random() - .5) * .16 * th; if (Math.abs(nx - (r.M.lookX || 0)) > .3 && Math.random() < .5) r.blink(); r.M.lookX = nx; r.M.lookY = ny; kick(); }
       r.scheduleSaccade();
-    }, 1500 + Math.random() * 3200);
+    }, (this.name === 'thinking' ? 700 : 1500) + Math.random() * 3200);
+  };
+  /* tiny head drift and brow flicks so Jabari is never frozen */
+  Rig.prototype.scheduleDrift = function () {
+    var r = this; clearTimeout(this._dt); if (REDUCED) return;
+    this._dt = setTimeout(function () {
+      if (!r.svg.isConnected) return;
+      if (r.live || r.svg.closest('.bav')) {
+        r.D.tilt = (Math.random() - .5) * 1.6; r.D.headX = (Math.random() - .5) * 1.4; r.D.headY = (Math.random() - .5) * 1.2; r.D.turn = (Math.random() - .5) * .5;
+        if (Math.random() < .22) { r.D.browLy = r.D.browRy = -1.6; setTimeout(function () { r.D.browLy = r.D.browRy = 0; kick(); }, 380); }
+        kick();
+      }
+      r.scheduleDrift();
+    }, 2200 + Math.random() * 3400);
+  };
+  /* talking: mouth beats with small nods and brow lifts, for ms milliseconds */
+  Rig.prototype.talk = function (ms) {
+    var r = this; if (REDUCED) return; clearTimeout(this._tk); var end = Date.now() + ms, n = 0;
+    function beat() {
+      if (!r.svg.isConnected || Date.now() > end) { r.D.open = 0; r.D.browLy = r.D.browRy = 0; kick(); return; }
+      n++; r.D.open = Math.random() < .18 ? .03 : .22 + Math.random() * .4;
+      if (n % 4 === 0) { r.D.browLy = r.D.browRy = -1.2; r.D.headY = 1.4; } else if (n % 4 === 2) { r.D.browLy = r.D.browRy = 0; r.D.headY = -.4; }
+      kick(); r._tk = setTimeout(beat, 95 + Math.random() * 110);
+    }
+    beat();
   };
   Rig.prototype.setBase = function (name) {
     var s = EXPR[resolve(name)], P = paramsOf(name), self = this;
-    NAMES.forEach(function (k) { if (k !== 'blink' && !(self.lookLocked && (k === 'lookX' || k === 'lookY'))) self.B[k] = P[k]; });
+    this.stag.forEach(clearTimeout); this.stag = [];
+    function put(keys) { keys.forEach(function (k) { if (!(self.lookLocked && (k === 'lookX' || k === 'lookY'))) self.B[k] = P[k]; }); kick(); }
+    if (REDUCED || !this.live) put(NAMES.filter(function (k) { return k !== 'blink'; }));
+    else GROUPS.forEach(function (g) { if (g[0] === 0) put(g[1]); else self.stag.push(setTimeout(function () { put(g[1]); }, g[0])); });
     this.name = resolve(name); var sv = this.svg;
     sv.setAttribute('data-exp', this.name); sv.setAttribute('data-hand', s.hand); sv.setAttribute('data-x', s.x); sv.setAttribute('data-fx', s.fx);
     sv.setAttribute('aria-label', 'Jabari, looking ' + this.name);
@@ -3493,12 +3525,12 @@ window.Chess = Chess;
   function kick() { if (!running) { running = true; last = 0; requestAnimationFrame(tick); } }
   function tick(ts) {
     if (!last) last = ts; var dt = Math.min(.05, (ts - last) / 1000); last = ts; var any = false;
-    rigs = rigs.filter(function (r) { if (!r.svg.isConnected) { clearTimeout(r._bt); clearTimeout(r._st); return false; } return true; });
+    rigs = rigs.filter(function (r) { if (!r.svg.isConnected) { clearTimeout(r._bt); clearTimeout(r._st); clearTimeout(r._dt); clearTimeout(r._tk); return false; } return true; });
     rigs.forEach(function (r) { if (!r.svg.getBoundingClientRect().width) { return; } var m = r.step(dt); r.draw(); if (m) any = true; });
     if (any) requestAnimationFrame(tick); else running = false;
   }
   function attach(svg) {
-    if (svg._rig) return svg._rig; var r = new Rig(svg); svg._rig = r; rigs.push(r); r.draw(); return r;
+    if (svg._rig) return svg._rig; var r = new Rig(svg); svg._rig = r; rigs.push(r); r.draw(); if (svg.closest('.bav') && !svg.hasAttribute('data-live')) setTimeout(function () { r.talk(1700); }, 250); return r;
   }
   function liveRigs() { return rigs.filter(function (r) { return r.live && r.svg.isConnected; }); }
 
@@ -3552,6 +3584,7 @@ window.Chess = Chess;
       if (!on) { each(function (r) { r.lookLocked = false; r.B.lookX = EXPR[r.name].p.lookX || 0; r.B.lookY = EXPR[r.name].p.lookY || 0; r.B.turn = EXPR[r.name].p.turn || 0; }); kick(); } return C;
     },
     blink: function () { each(function (r) { r.blink(); }); return C; },
+    speak: function (ms) { each(function (r) { r.talk(ms || 1800); }); return C; },
     setHeadMovement: function (name) {
       var steps = MOVES[name] || MOVES.reset;
       each(function (r) {
@@ -3563,6 +3596,7 @@ window.Chess = Chess;
     /* chess events: one place that decides how Jabari reacts */
     onChess: function (type, d) {
       d = d || {}; var X = C.setExpression;
+      if (/^(judge|correct|wrong|solved|explain|hint|win|lose|draw)$/.test(type)) setTimeout(function () { C.speak(type === 'judge' || type === 'explain' ? 2600 : 1500); }, 260);
       switch (type) {
         case 'idle': C.setEyeDirection('center'); X('idle'); break;
         case 'thinking': X('thinking'); break;
@@ -4116,6 +4150,7 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
       var cls = 'sq ' + ((r + c) % 2 === 0 ? 'l' : 'd');
       if (o.sel === sq) cls += ' sel';
       if (last.indexOf(sq) > -1) cls += ' last';
+      if ((o.pre || []).indexOf(sq) > -1) cls += ' pre';
       if (hint.indexOf(sq) > -1) cls += ' hint';
       if (good.indexOf(sq) > -1) cls += ' good';
       if (bad.indexOf(sq) > -1) cls += ' bad';
@@ -4432,7 +4467,7 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
     { name: 'Ultimate', desc: 'Stockfish with no limit and 12 seconds a move. The strongest opponent here, so each reply is slow.', kind: 'sf', full: true, ms: 12000, lv: 3 },
     { name: 'Hardest', desc: 'The full Stockfish 19 with its big network, no limit, 30 seconds a move. It downloads about 100 MB the first time you pick it, so use Wi-Fi.', kind: 'sf', full: true, big: true, ms: 30000, lv: 3 }
   ];
-  var P = { ch: null, color: 'w', level: 1, over: false, sel: null, busy: false, last: [], log: [], hintStage: 0, hintMove: null, board: null, pgn: '', lastR: null };
+  var P = { pre: null, preSel: null, ch: null, color: 'w', level: 1, over: false, sel: null, busy: false, last: [], log: [], hintStage: 0, hintMove: null, board: null, pgn: '', lastR: null };
   P.board = new Board($('#pBoard'), onTapPlay);
   var chosenColor = 'w', chosenLevel = 1;
   function buildSetup() {
@@ -4445,7 +4480,7 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
   $$('#colOpts .opt').forEach(function (b) { b.addEventListener('click', function () { chosenColor = b.getAttribute('data-c'); buildSetup(); }); });
   $('#pStart').addEventListener('click', function () {
     var col = chosenColor === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : chosenColor;
-    P.ch = new Chess(); P.color = col; P.level = chosenLevel; P.over = false; P.sel = null; P.busy = false; P.last = []; P.log = []; P.hintStage = 0; P.hintMove = null; P.pgn = ''; P.lastR = null;
+    P.ch = new Chess(); P.color = col; P.level = chosenLevel; P.over = false; P.sel = null; P.busy = false; P.last = []; P.log = []; P.hintStage = 0; P.hintMove = null; P.pgn = ''; P.lastR = null; P.pre = null; P.preSel = null;
     $('#pSetup').hidden = true; $('#pGame').hidden = false; Brian.resetStreak(); jab('idle'); $('#pOpp').hidden = true; $('#pCoach').innerHTML = Brian.say('happy', Brian.pick('gs', Brian.L.gameStart)) + '<p class="muted">Make your first move. After every move Jabari grades it and explains why, including why the other moves were not played.</p>';
     $('#pReview').hidden = true; $('#pHint').disabled = false; $('#pTake').disabled = false;
     drawPlay();
@@ -4459,7 +4494,7 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
     var dots = P.busy ? [] : dotsFor(P.ch, P.sel), hint = [];
     if (P.hintMove && P.hintStage >= 1) hint.push(P.hintMove.from);
     if (P.hintMove && P.hintStage >= 2) hint.push(P.hintMove.to);
-    P.board.render(P.ch.fen(), { flip: P.color === 'b', sel: P.sel, dots: dots, last: P.last, hint: hint });
+    P.board.render(P.ch.fen(), { flip: P.color === 'b', sel: P.sel || P.preSel, dots: dots, last: P.last, hint: hint, pre: P.pre ? [P.pre.from, P.pre.to] : [] });
     renderScan();
   }
   function renderScan() {
@@ -4475,10 +4510,29 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
     host.innerHTML = h;
   }
   function onTapPlay(sq) {
-    if (P.over || P.busy || P.ch.turn() !== P.color) return;
+    if (P.over) return;
+    if (P.busy || P.ch.turn() !== P.color) { premoveTap(sq); return; }
     var r = tapLogic(P.ch, P.sel, sq, P.color);
     if (r.move) { playUserMove(r.move); return; }
     P.sel = r.select || null; drawPlay();
+  }
+  /* premoves: while the opponent is thinking, tap one of your pieces and a square. It plays the moment it is your turn, if it is still legal. */
+  function premoveTap(sq) {
+    var pc = P.ch.get(sq);
+    if (P.preSel) {
+      if (sq === P.preSel) { P.preSel = null; drawPlay(); return; }
+      if (pc && pc.color === P.color) { P.preSel = sq; drawPlay(); return; }
+      P.pre = { from: P.preSel, to: sq }; P.preSel = null; setStatus('Premove set: ' + P.pre.from + ' to ' + P.pre.to + '. Tap the board again to cancel it.'); drawPlay(); return;
+    }
+    if (P.pre) { P.pre = null; setStatus('Premove cancelled.'); drawPlay(); return; }
+    if (pc && pc.color === P.color) { P.preSel = sq; drawPlay(); }
+  }
+  function runPremove() {
+    var pm = P.pre; P.pre = null; P.preSel = null;
+    if (!pm || P.over || P.ch.turn() !== P.color || P.busy) { drawPlay(); return; }
+    var ok = P.ch.moves({ verbose: true }).some(function (m) { return m.from === pm.from && m.to === pm.to; });
+    if (!ok) { setStatus('Your premove was no longer legal, so it was cancelled. Your move.'); drawPlay(); return; }
+    playUserMove({ from: pm.from, to: pm.to, promotion: 'q' });
   }
   function playUserMove(m) {
     var before = P.ch.fen();
@@ -4512,6 +4566,7 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
       jab('opponentMove', { from: mv.from, to: mv.to, kind: Coach.narrateOpp(fen, mv).kind, check: P.ch.in_check() && !P.ch.in_checkmate() });
       if (P.ch.game_over()) { endGame(); return; }
       setStatus((P.ch.in_check() ? 'Check! ' : '') + 'Opponent played ' + mv.san + '. Your move.');
+      if (P.pre) setTimeout(runPremove, 450);
     }
     function builtin() { later(function () { apply(E.pickMove(fen, L.lv)); }, 30); }
     if (L.kind === 'sf' && SF.state() === 'ready') {
@@ -4530,7 +4585,7 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
     var host = $('#pOpp'); host.hidden = false; host.innerHTML = h;
   }
   function endGame() {
-    P.over = true; P.busy = false; P.sel = null;
+    P.over = true; P.busy = false; P.sel = null; P.pre = null; P.preSel = null;
     var ch = P.ch, res;
     if (ch.in_checkmate()) { var winner = ch.turn() === 'w' ? 'b' : 'w'; res = winner === P.color ? 'You won by checkmate.' : 'You lost by checkmate.'; S.games[winner === P.color ? 'w' : 'l']++; }
     else { res = ch.in_stalemate() ? 'Draw by stalemate.' : 'Game drawn.'; S.games.d++; }
@@ -4573,7 +4628,7 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
     P.log.pop(); P.last = []; P.sel = null; P.hintMove = null; P.hintStage = 0; P.lastR = null;
     $('#pCoach').innerHTML = '<p class="muted">Move taken back. Try a different idea.</p>'; setStatus('Your move.'); drawPlay();
   });
-  $('#pNew').addEventListener('click', function () { P.over = true; $('#pGame').hidden = true; $('#pSetup').hidden = false; });
+  $('#pNew').addEventListener('click', function () { P.pre = null; P.preSel = null; P.over = true; $('#pGame').hidden = true; $('#pSetup').hidden = false; });
   $('#pToReview').addEventListener('click', function () {
     $('#rPgn').value = P.pgn; $('#rSide').value = P.color; showView('review'); startReview();
   });
