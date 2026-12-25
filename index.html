@@ -278,6 +278,12 @@ button:not(.primary):not([aria-pressed]):hover { background: var(--info-bg); bor
 .card:has(> .titlerow) > h2, .card h2 { color: var(--accent-dk); }
 .card.school h2 { color: var(--blue-dk); }
 .row .wk, .lrow .wk, .wk { background: var(--sun); color: #5a4300; border-radius: 10px; padding: 3px 8px; font-weight: 900; font-size: .78rem; box-shadow: 0 3px 0 var(--sun-dk); }
+#pBoard { transition: transform .26s ease-in; transform-origin: 50% 50%; }
+#pBoard.turning { transform: perspective(900px) rotateY(90deg); }
+#pBoard.turned { animation: unturn .26s ease-out; }
+@keyframes unturn { from { transform: perspective(900px) rotateY(-90deg); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { #pBoard, #pBoard.turned { transition: none; animation: none; } }
+#colOpts .opt span { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); }
 
 </style>
 <div class="wrap">
@@ -320,7 +326,7 @@ button:not(.primary):not([aria-pressed]):hover { background: var(--info-bg); bor
     <h2>Play with a coach</h2>
     <p class="note">After each move you make, the coach grades it and writes out why. A safety scan under the board shows what your opponent can capture and what you can win. You can premove: while the opponent is thinking, tap one of your pieces and then a square, and it plays as soon as it is your turn if it is still legal. Tap the board again to cancel. Opponent strengths use Stockfish's own scale, so they will not match the ratings on any chess site exactly.</p>
     <div class="label">You play</div>
-    <div class="opts" id="colOpts"><button type="button" class="opt on" data-c="w"><b>White</b></button><button type="button" class="opt" data-c="b"><b>Black</b></button><button type="button" class="opt" data-c="r"><b>Random</b></button></div>
+    <div class="opts" id="colOpts"><button type="button" class="opt on" data-c="w"><b>White</b></button><button type="button" class="opt" data-c="b"><b>Black</b></button><button type="button" class="opt" data-c="r"><b>Random</b></button><button type="button" class="opt" data-c="s"><b>Play yourself</b><span>No computer. You play both sides and the board turns after every move.</span></button></div>
     <div class="label">Opponent</div>
     <div class="opts" id="lvOpts"></div>
     <button type="button" id="pStart" class="primary big">Start game</button>
@@ -333,7 +339,7 @@ button:not(.primary):not([aria-pressed]):hover { background: var(--info-bg); bor
         <div class="card oppcard" id="pOpp" hidden></div>
         <div class="card" id="pCoach"></div>
         <div class="card" id="pSteps"><b>Your 3-step check, every move</b><ol class="three"><li>What is my opponent threatening?</li><li>What are my checks, captures and threats?</li><li>After my move, is anything of mine loose?</li></ol></div>
-        <div class="row"><button type="button" id="pHint">Hint</button><button type="button" id="pTake">Take back</button><button type="button" id="pNew">New game</button></div>
+        <div class="row"><button type="button" id="pHint">Hint</button><button type="button" id="pTake">Take back</button><button type="button" id="pSpin" hidden>Auto-turn board: On</button><button type="button" id="pNew">New game</button></div>
         <div class="card" id="pReview" hidden><p id="pReviewTxt"></p><div class="row"><button type="button" class="primary" id="pToReview">Review this game</button></div></div>
       </div>
     </div>
@@ -4881,7 +4887,7 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
     { name: 'Ultimate', desc: 'Stockfish with no limit and 12 seconds a move. The strongest opponent here, so each reply is slow.', kind: 'sf', full: true, ms: 12000, lv: 3 },
     { name: 'Hardest', desc: 'The full Stockfish 19 with its big network, no limit, 30 seconds a move. It downloads about 100 MB the first time you pick it, so use Wi-Fi.', kind: 'sf', full: true, big: true, ms: 30000, lv: 3 }
   ];
-  var P = { pre: null, preSel: null, ch: null, color: 'w', level: 1, over: false, sel: null, busy: false, last: [], log: [], hintStage: 0, hintMove: null, board: null, pgn: '', lastR: null };
+  var P = { self: false, view: 'w', spin: true, pre: null, preSel: null, ch: null, color: 'w', level: 1, over: false, sel: null, busy: false, last: [], log: [], hintStage: 0, hintMove: null, board: null, pgn: '', lastR: null };
   P.board = new Board($('#pBoard'), onTapPlay);
   var chosenColor = 'w', chosenLevel = 1;
   function buildSetup() {
@@ -4890,15 +4896,18 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
     $('#lvOpts').innerHTML = h;
     $$('#lvOpts .opt').forEach(function (b) { b.addEventListener('click', function () { chosenLevel = +b.getAttribute('data-lv'); buildSetup(); }); });
     $$('#colOpts .opt').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-c') === chosenColor); });
+    var lvp = $('#lvOpts').parentNode; if (lvp && lvp !== $('#pSetup')) lvp.hidden = chosenColor === 's'; else $('#lvOpts').hidden = chosenColor === 's';
   }
   $$('#colOpts .opt').forEach(function (b) { b.addEventListener('click', function () { chosenColor = b.getAttribute('data-c'); buildSetup(); }); });
   $('#pStart').addEventListener('click', function () {
-    var col = chosenColor === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : chosenColor;
+    var col = chosenColor === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : chosenColor === 's' ? 'w' : chosenColor;
+    P.self = chosenColor === 's'; P.view = 'w'; P.spin = true; $('#pSpin').hidden = !P.self; $('#pSpin').textContent = 'Auto-turn board: On'; $('#pBoard').classList.remove('turning');
     P.ch = new Chess(); P.color = col; P.level = chosenLevel; P.over = false; P.sel = null; P.busy = false; P.last = []; P.log = []; P.hintStage = 0; P.hintMove = null; P.pgn = ''; P.lastR = null; P.pre = null; P.preSel = null;
     $('#pSetup').hidden = true; $('#pGame').hidden = false; Brian.resetStreak(); jab('idle'); $('#pOpp').hidden = true; $('#pCoach').innerHTML = Brian.say('happy', Brian.pick('gs', Brian.L.gameStart)) + '<p class="muted">Make your first move. After every move Jabari grades it and explains why, including why the other moves were not played.</p>';
     $('#pReview').hidden = true; $('#pHint').disabled = false; $('#pTake').disabled = false;
     drawPlay();
-    if (col === 'b') { P.busy = true; setStatus('Opponent is thinking...'); engineMove(); } else setStatus('Your move.');
+    if (P.self) { $('#pCoach').innerHTML = Brian.say('happy', 'Play both sides, the way the greats train. Play the best move for whoever is on turn, and the board turns with you. I will explain the idea behind every move.'); setStatus('White to move.'); }
+    else if (col === 'b') { P.busy = true; setStatus('Opponent is thinking...'); engineMove(); } else setStatus('Your move.');
   });
   var RIG = window.BrianRig || { onChess: function () {}, mount: function () {} };
   function jab(type, d) { try { RIG.onChess(type, d); } catch (e) {} }
@@ -4908,7 +4917,7 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
     var dots = P.busy ? [] : dotsFor(P.ch, P.sel), hint = [];
     if (P.hintMove && P.hintStage >= 1) hint.push(P.hintMove.from);
     if (P.hintMove && P.hintStage >= 2) hint.push(P.hintMove.to);
-    P.board.render(P.ch.fen(), { flip: P.color === 'b', sel: P.sel || P.preSel, dots: dots, last: P.last, hint: hint, pre: P.pre ? [P.pre.from, P.pre.to] : [] });
+    P.board.render(P.ch.fen(), { flip: (P.self ? P.view : P.color) === 'b', sel: P.sel || P.preSel, dots: dots, last: P.last, hint: hint, pre: P.pre ? [P.pre.from, P.pre.to] : [] });
     renderScan();
   }
   function renderScan() {
@@ -4925,7 +4934,7 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
   }
   function onTapPlay(sq) {
     if (P.over) return;
-    if (P.busy || P.ch.turn() !== P.color) { premoveTap(sq); return; }
+    if (P.busy || P.ch.turn() !== P.color) { if (!P.self) premoveTap(sq); return; }
     var r = tapLogic(P.ch, P.sel, sq, P.color);
     if (r.move) { playUserMove(r.move); return; }
     P.sel = r.select || null; drawPlay();
@@ -4949,6 +4958,7 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
     playUserMove({ from: pm.from, to: pm.to, promotion: 'q' });
   }
   function playUserMove(m) {
+    if (P.self) { selfMove(m); return; }
     var before = P.ch.fen();
     var mv = P.ch.move(m); if (!mv) return;
     P.sel = null; P.last = [mv.from, mv.to]; P.busy = true; P.hintStage = 0; P.hintMove = null;
@@ -4961,6 +4971,30 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
       if (over) endGame(); else engineMove();
     });
   }
+  /* play yourself: you move both sides; the board turns to face whoever is on move */
+  function selfMove(m) {
+    var before = P.ch.fen(), hist = P.ch.history({ verbose: true });
+    var mv = P.ch.move(m); if (!mv) return;
+    P.sel = null; P.last = [mv.from, mv.to]; P.hintStage = 0; P.hintMove = null;
+    var side = mv.color === 'w' ? 'White' : 'Black', over = P.ch.game_over();
+    jab('opponentMove', { from: mv.from, to: mv.to, kind: 'quiet', check: P.ch.in_check() && !P.ch.in_checkmate() });
+    $('#pOpp').hidden = true;
+    $('#pCoach').innerHTML = Brian.say('happy', side + ' played ' + mv.san + '.') + teachHTML(before, mv, hist, 'Why ' + mv.san);
+    if (over) { P.color = P.ch.turn(); drawPlay(); endGame(); return; }
+    P.color = P.ch.turn();
+    setStatus((P.ch.in_check() ? 'Check! ' : '') + (P.color === 'w' ? 'White' : 'Black') + ' to move.');
+    if (P.spin && P.view !== P.color) spinTo(P.color); else drawPlay();
+  }
+  function spinTo(v) {
+    var el = $('#pBoard'), calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calm) { P.view = v; drawPlay(); return; }
+    P.busy = true; drawPlay(); el.classList.add('turning');
+    setTimeout(function () { P.view = v; P.busy = false; drawPlay(); el.classList.remove('turning'); el.classList.add('turned'); setTimeout(function () { el.classList.remove('turned'); }, 260); }, 260);
+  }
+  $('#pSpin').addEventListener('click', function () {
+    P.spin = !P.spin; this.textContent = 'Auto-turn board: ' + (P.spin ? 'On' : 'Off');
+    if (P.spin && P.view !== P.color && !P.over) spinTo(P.color);
+  });
   function showCoach(r) {
     r.hist = P.ch.history({ verbose: true }).slice(0, -1); P.lastR = r; $('#pCoach').innerHTML = coachPanel(r);
     jab('judge', { same: r.same, key: r.key, mate: /#/.test(r.userMv.san) });
@@ -5001,6 +5035,7 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
   function endGame() {
     P.over = true; P.busy = false; P.sel = null; P.pre = null; P.preSel = null;
     var ch = P.ch, res;
+    if (P.self) { res = ch.in_checkmate() ? (ch.turn() === 'w' ? 'Black' : 'White') + ' won by checkmate.' : ch.in_stalemate() ? 'Draw by stalemate.' : 'Game drawn.'; S.checks[today()] = S.checks[today()] || {}; S.checks[today()].play = true; save(); P.pgn = ch.pgn(); setStatus(res); drawPlay(); $('#pReview').hidden = false; $('#pReviewTxt').innerHTML = Brian.say('happy', 'Good session. ' + esc(res) + ' Review it to see where each side could have done better.'); $('#pHint').disabled = true; $('#pTake').disabled = true; P.view = P.view; return; }
     if (ch.in_checkmate()) { var winner = ch.turn() === 'w' ? 'b' : 'w'; res = winner === P.color ? 'You won by checkmate.' : 'You lost by checkmate.'; S.games[winner === P.color ? 'w' : 'l']++; }
     else { res = ch.in_stalemate() ? 'Draw by stalemate.' : 'Game drawn.'; S.games.d++; }
     S.games.n++; var key = today(); S.checks[key] = S.checks[key] || {}; S.checks[key].play = true; save();
@@ -5038,9 +5073,9 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
   $('#pTake').addEventListener('click', function () {
     if (P.over || P.busy) return;
     var n = P.ch.history().length; if (!n) return;
-    P.ch.undo(); if (P.ch.turn() !== P.color && P.ch.history().length) P.ch.undo();
+    P.ch.undo(); if (P.self) { P.color = P.ch.turn(); if (P.spin) P.view = P.color; } else if (P.ch.turn() !== P.color && P.ch.history().length) P.ch.undo();
     P.log.pop(); P.last = []; P.sel = null; P.hintMove = null; P.hintStage = 0; P.lastR = null;
-    $('#pCoach').innerHTML = '<p class="muted">Move taken back. Try a different idea.</p>'; setStatus('Your move.'); drawPlay();
+    $('#pCoach').innerHTML = '<p class="muted">Move taken back. Try a different idea.</p>'; setStatus(P.self ? (P.color === 'w' ? 'White' : 'Black') + ' to move.' : 'Your move.'); drawPlay();
   });
   $('#pNew').addEventListener('click', function () { P.pre = null; P.preSel = null; P.over = true; $('#pGame').hidden = true; $('#pSetup').hidden = false; });
   $('#pToReview').addEventListener('click', function () {
