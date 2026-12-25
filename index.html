@@ -1,30 +1,17 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#17123a"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><style>html{color-scheme:light}body{margin:0}</style></head><body><title>Road to 3000</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#58a700"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><style>html{color-scheme:light}body{margin:0}</style></head><body><title>Road to 3000</title>
 <meta name="claude:search" content="A chess coach with an AI teacher called Jabari, an 18-week course for complete beginners and a training plan for rated players. It has interactive lessons,  tactics puzzles that explain every answer, a walkthrough of every move in a game, games against a computer opponent where each of your moves is graded with a reason, a reviewer for pasted PGN games from any chess site, and a year plan with a rating tracker.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap">
 <style>
 /* Layout: one column, board first. Two columns (board left, coach right) from 860px. */
 :root {
-  --bg: #f1f4f6; --surface: #ffffff; --surface2: #e8edf1; --fg: #111c26; --muted: #566677; --line: #d3dbe2;
-  --accent: #0e6a8a; --accent-ink: #ffffff;
-  --good: #1c7a4b; --warn: #9a6200; --bad: #b8372a;
-  --good-bg: #dff1e8; --warn-bg: #f8ecd3; --bad-bg: #f8dfdb; --info-bg: #dcecf3;
-  --sqL: #e4ebed; --sqD: #6b94a5; --pcW: #ffffff; --pcB: #15212b; --stroke: #15212b;
-  --hl: rgba(255, 205, 60, .55); --sel: rgba(14, 106, 138, .45);
-  --font-head: 'Space Grotesk', system-ui, sans-serif; --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-}
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #0c131a; --surface: #141e28; --surface2: #1c2935; --fg: #e8eef3; --muted: #93a5b4; --line: #2a3a48;
-  --accent: #52b8d8; --accent-ink: #04202b; --good: #4cc38a; --warn: #e2a63e; --bad: #f0786a;
-  --good-bg: #153326; --warn-bg: #36290f; --bad-bg: #3b1a16; --info-bg: #14303c;
-  --sqL: #c9d6da; --sqD: #4d7889; --pcW: #ffffff; --pcB: #121c25; --stroke: #0a1117;
-  --hl: rgba(255, 205, 60, .5); --sel: rgba(82, 184, 216, .5); color-scheme: dark; } }
-:root[data-theme="dark"] {
-  --bg: #0c131a; --surface: #141e28; --surface2: #1c2935; --fg: #e8eef3; --muted: #93a5b4; --line: #2a3a48;
-  --accent: #52b8d8; --accent-ink: #04202b; --good: #4cc38a; --warn: #e2a63e; --bad: #f0786a;
-  --good-bg: #153326; --warn-bg: #36290f; --bad-bg: #3b1a16; --info-bg: #14303c;
-  --sqL: #c9d6da; --sqD: #4d7889; --pcW: #ffffff; --pcB: #121c25; --stroke: #0a1117;
-  --hl: rgba(255, 205, 60, .5); --sel: rgba(82, 184, 216, .5); color-scheme: dark;
+  --bg: #f4faea; --surface: #ffffff; --surface2: #eaf3dc; --fg: #26340f; --muted: #5f7048; --line: #d6e4c3;
+  --accent: #58a700; --accent-dk: #3f7d00; --accent-ink: #ffffff; --blue: #1cb0f6; --blue-dk: #1488bf; --sun: #ffc800; --sun-dk: #d9a600;
+  --good: #2f8f2f; --warn: #a56a00; --bad: #d33f33;
+  --good-bg: #dff5cf; --warn-bg: #fff1c2; --bad-bg: #ffdfda; --info-bg: #ddf2fd;
+  --sqL: #eeeed2; --sqD: #769656; --pcW: #ffffff; --pcB: #1d2a12; --stroke: #1d2a12;
+  --hl: rgba(255, 214, 0, .55); --sel: rgba(28, 176, 246, .5);
+  --font-head: 'Nunito', 'Space Grotesk', system-ui, sans-serif; --font-body: 'Nunito', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { min-height: 100%; }
@@ -249,6 +236,48 @@ select, input[type=number] { font: inherit; padding: 10px 12px; border-radius: 1
 @media (max-width: 640px) { .labgrid { grid-template-columns: 1fr; } .lab-big { max-width: 260px; margin: 0 auto; } .bstage svg { max-height: 150px; } }
 
 .sq.pre { box-shadow: inset 0 0 0 100px rgba(214, 69, 58, .38), inset 0 0 0 3px #c93a30; }
+
+/* teacher note */
+.sec.teach { background: var(--info-bg); border-left: 4px solid var(--accent); border-radius: 0 12px 12px 0; padding: 12px 14px; margin: 10px 0; }
+.sec.teach h5 { margin: 0 0 6px; font-size: 1rem; }
+.sec.teach p.plan { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+
+/* ---- Bright, friendly skin (Road to 3000) ---- */
+body { background: var(--bg); font-weight: 600; font-size: 16px; }
+h1, h2, h3, h4 { font-weight: 800; letter-spacing: 0; }
+.top { background: var(--surface); border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 20px; padding: 10px 16px; margin-bottom: 14px; }
+.brand h1 { color: var(--accent-dk); font-weight: 900; font-size: 1.5rem; }
+.brand p { font-weight: 700; }
+.card { border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 20px; padding: 16px; }
+.bar, .progress { height: 14px; background: var(--surface2); }
+.bar i, .progress i { background: linear-gradient(180deg, #7ad10a, var(--accent)); box-shadow: inset 0 3px 0 rgba(255,255,255,.3); transition: width .6s cubic-bezier(.3,1.4,.5,1); }
+.chip { font-weight: 800; background: var(--info-bg); color: var(--blue-dk); padding: 3px 10px; }
+button { font-weight: 800; }
+button, .btn { border-radius: 14px; }
+button.primary { background: var(--accent); color: #fff; border: 0; border-bottom: 4px solid var(--accent-dk); padding: 11px 18px; font-size: 1rem; text-transform: none; letter-spacing: .2px; transition: transform .08s, border-bottom-width .08s; }
+button.primary:hover { background: #63b800; filter: none; }
+button.primary:active:not(:disabled) { transform: translateY(3px); border-bottom-width: 1px; }
+button.primary:disabled { background: #d9e2cc; border-bottom-color: #bccaa8; color: #8a9877; }
+button:not(.primary):not(.tabs button):not([aria-pressed]) { background: var(--surface); border: 2px solid var(--line); border-bottom-width: 4px; color: var(--fg); padding: 9px 14px; }
+button:not(.primary):not([aria-pressed]):hover { background: var(--info-bg); border-color: #b9e3f8; }
+.seg { background: var(--surface2); border-radius: 14px; padding: 3px; display: inline-flex; gap: 2px; }
+.seg button { border: 0 !important; background: none !important; border-radius: 11px; padding: 6px 12px; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--blue) !important; color: #fff; box-shadow: 0 3px 0 var(--blue-dk); }
+.tabs { background: var(--surface); border-top: 2px solid var(--line); }
+.tabs button { border-radius: 14px; color: var(--muted); font-weight: 800; }
+.tabs button[aria-current="page"] { background: var(--info-bg); color: var(--blue-dk); box-shadow: inset 0 0 0 2px #b9e3f8; }
+.sec.teach { background: #fff9dc; border-left-color: var(--sun); border-radius: 14px; }
+.sq.pre { background-image: linear-gradient(rgba(211,63,51,.45), rgba(211,63,51,.45)); }
+.card.school { border-color: #b9e3f8; background: linear-gradient(180deg, #f3fbff, #fff); }
+.blive { filter: drop-shadow(0 3px 0 rgba(0,0,0,.08)); }
+@keyframes popin { from { transform: scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
+.card, .sec { animation: popin .25s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .card, .sec { animation: none; } .bar i, .progress i { transition: none; } }
+.top .blive, #hdrAvatar { width: 56px; height: 56px; flex: none; }
+.top { background: linear-gradient(180deg, #fff, #f7fdee); }
+.card:has(> .titlerow) > h2, .card h2 { color: var(--accent-dk); }
+.card.school h2 { color: var(--blue-dk); }
+.row .wk, .lrow .wk, .wk { background: var(--sun); color: #5a4300; border-radius: 10px; padding: 3px 8px; font-weight: 900; font-size: .78rem; box-shadow: 0 3px 0 var(--sun-dk); }
 
 </style>
 <div class="wrap">
@@ -3292,6 +3321,218 @@ window.Chess = Chess;
   root.Coach = { judge: judge, build: build, walk: walk, lineText: lineText, LESSON: LESSON, words: words, num: num, wps: wps, tactics: tactics, sentence: sentence, ideas: ideas, narrateOpp: narrateOpp, whyNot: whyNot, sanOf: sanOf, mateN: mateN };
 })(window);
 
+</script><script>/* Teacher: explains the PURPOSE of a move in plain words, the way a coach in a class would.
+   Teacher.purpose(fenBefore, mv, hist) -> { head, lines[], next }   hist = earlier verbose moves (optional)
+   Teacher.plan(fen, color) -> short "what to do next" sentence
+   Everything is rule based and uses only facts read from the board, so it never invents moves. */
+(function (root) {
+  'use strict';
+  var NAME = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+  var VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+  var CENTRE = ['d4', 'e4', 'd5', 'e5'];
+  function other(c) { return c === 'w' ? 'b' : 'w'; }
+  function withTurn(fen, c) { var p = fen.split(' '); p[1] = c; p[3] = '-'; return p.join(' '); }
+  function homeRank(c) { return c === 'w' ? '1' : '8'; }
+  function list(a) { return a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+  function sqs(ch, color, type) { var out = [], b = ch.board(), r, c; for (r = 0; r < 8; r++) for (c = 0; c < 8; c++) { var p = b[r][c]; if (p && p.color === color && (!type || p.type === type)) out.push({ sq: 'abcdefgh'[c] + (8 - r), type: p.type }); } return out; }
+  function moveCount(fen, color, sq) { try { var ch = new Chess(withTurn(fen, color)); return ch.moves({ square: sq }).length; } catch (e) { return 0; } }
+  function dev(fen, color) {
+    var ch = new Chess(fen), hr = homeRank(color), kn = 0, bi = 0, d = { knightsHome: 0, bishopsHome: 0, castled: false, queenHome: false };
+    sqs(ch, color, 'n').forEach(function (x) { if (x.sq[1] === hr && /[bg]/.test(x.sq[0])) d.knightsHome++; });
+    sqs(ch, color, 'b').forEach(function (x) { if (x.sq[1] === hr && /[cf]/.test(x.sq[0])) d.bishopsHome++; });
+    var k = sqs(ch, color, 'k')[0]; d.castled = !!k && k.sq[1] === hr && (k.sq[0] === 'g' || k.sq[0] === 'c' || k.sq[0] === 'b');
+    d.kingHome = !!k && k.sq === 'e' + hr;
+    d.rights = fen.split(' ')[2].replace(/-/g, '');
+    return d;
+  }
+  function pawnAttacks(sq, color) { var f = 'abcdefgh'.indexOf(sq[0]), r = +sq[1] + (color === 'w' ? 1 : -1), out = []; if (r < 1 || r > 8) return out; if (f > 0) out.push('abcdefgh'[f - 1] + r); if (f < 7) out.push('abcdefgh'[f + 1] + r); return out; }
+  function fullmove(fen) { return +fen.split(' ')[5] || 1; }
+  function afterFen(fen, mv) { var ch = new Chess(fen); var m = ch.move({ from: mv.from, to: mv.to, promotion: mv.promotion || 'q' }); return m ? ch.fen() : null; }
+
+  /* which of my bishops/queen/rooks suddenly see more squares because of this move */
+  function opened(fenBefore, fenAfter, color, movedSq) {
+    var b = new Chess(fenBefore), out = [];
+    ['b', 'q', 'r'].forEach(function (t) {
+      sqs(b, color, t).forEach(function (p) {
+        if (p.sq === movedSq) return;
+        var before = moveCount(fenBefore, color, p.sq), after = moveCount(fenAfter, color, p.sq);
+        if (after - before >= 2) out.push({ t: t, sq: p.sq, gain: after - before });
+      });
+    });
+    return out;
+  }
+
+  /* is the piece of `victimColor` on sq protected by one of its own pieces? */
+  function isDefended(fen, sq, victimColor) {
+    try {
+      var ch = new Chess(withTurn(fen, other(victimColor)));
+      var caps = ch.moves({ verbose: true }).filter(function (m) { return m.to === sq && m.captured; });
+      if (!caps.length) return true;
+      ch.move({ from: caps[0].from, to: caps[0].to, promotion: 'q' });
+      return ch.moves({ verbose: true }).some(function (m) { return m.to === sq && m.captured; });
+    } catch (e) { return true; }
+  }
+  /* my pieces that were attacked and unprotected before the move, and are protected now */
+  function rescued(fenBefore, fenAfter, color, skipSq) {
+    var out = [];
+    try {
+      var b = new Chess(fenBefore);
+      sqs(b, color).forEach(function (p) {
+        if (p.type === 'k' || p.sq === skipSq) return;
+        var attackedBefore = new Chess(withTurn(fenBefore, other(color))).moves({ verbose: true }).some(function (m) { return m.to === p.sq && m.captured; });
+        if (attackedBefore && !isDefended(fenBefore, p.sq, color) && isDefended(fenAfter, p.sq, color)) out.push(NAME[p.type] + ' on ' + p.sq);
+      });
+    } catch (e) {}
+    return out;
+  }
+  function nextSteps(fen, color) {
+    var d = dev(fen, color), full = fullmove(fen), bits = [];
+    var minors = d.knightsHome + d.bishopsHome;
+    if (minors > 0) {
+      var parts = [];
+      if (d.knightsHome > 0) parts.push(d.knightsHome === 1 ? 'your last knight' : 'your knights');
+      if (d.bishopsHome > 0) parts.push(d.bishopsHome === 1 ? 'your last bishop' : 'your bishops');
+      bits.push('Next, bring out ' + list(parts));
+    }
+    if (!d.castled && d.kingHome && d.rights && d.rights.toLowerCase && (color === 'w' ? /[KQ]/.test(d.rights) : /[kq]/.test(d.rights))) bits.push(minors > 0 ? 'then castle' : 'Next, castle to put the king to safety');
+    if (!bits.length) return d.castled ? 'Your pieces are out and your king is safe. Now connect the rooks, put them on open files, and look for a plan against their weak points.' : '';
+    return bits.join(', ') + '.';
+  }
+
+  function purpose(fenBefore, mv, hist) {
+    hist = hist || [];
+    var color = mv.color, fenAfter = afterFen(fenBefore, mv), full = fullmove(fenBefore);
+    if (!fenAfter) return null;
+    var dBefore = dev(fenBefore, color), piece = mv.piece, lines = [], head = '';
+    var ch2 = new Chess(fenAfter);
+    var opening = full <= 12 && (dBefore.knightsHome + dBefore.bishopsHome) > 0;
+    var tp = NAME[piece];
+    var moved = hist.some(function (h) { return h.color === color && h.to === mv.from; });
+    var oppo = other(color);
+
+    /* castling */
+    if (mv.flags && /[kq]/.test(mv.flags)) {
+      head = 'Castles';
+      lines.push('Castling does two jobs in one move: it tucks the king behind a wall of pawns, and it brings the rook out of the corner towards the middle. It is almost always worth doing early.');
+      return { head: head, lines: lines, next: nextSteps(fenAfter, color) };
+    }
+
+    /* opening ideas */
+    if (opening) {
+      if (piece === 'p') {
+        var bd0 = ch2.board();
+        function occ(sq2) { return bd0['87654321'.indexOf(sq2[1])]['abcdefgh'.indexOf(sq2[0])]; }
+        var att = pawnAttacks(mv.to, color).filter(function (s) { var o = occ(s); return CENTRE.indexOf(s) > -1 && !(o && o.color === color); });
+        var guards = pawnAttacks(mv.to, color).filter(function (s) { var o = occ(s); return o && o.color === color && o.type === 'p' && CENTRE.indexOf(s) > -1; });
+        if (CENTRE.indexOf(mv.to) > -1) {
+          head = 'Takes the centre';
+          lines.push('A pawn on ' + mv.to + ' claims the middle of the board. Pieces that sit in or look at the centre reach many more squares than pieces on the edge.');
+          var op = opened(fenBefore, fenAfter, color, mv.to);
+          if (op.length) lines.push('It also opens a path for your ' + list(op.map(function (o) { return NAME[o.t] + ' on ' + o.sq; })) + '. That is why a centre pawn is the usual first move: it lets the pieces behind it come out.');
+        } else if (guards.length && !att.length) {
+          head = 'Supports the centre';
+          lines.push('The pawn on ' + mv.to + ' protects your pawn on ' + guards[0] + ', so your centre pawn is solid and cannot just be taken for free.');
+          var op3 = opened(fenBefore, fenAfter, color, mv.to);
+          if (op3.length) lines.push('It also frees your ' + list(op3.map(function (o) { return NAME[o.t] + ' on ' + o.sq; })) + ', which now has a longer diagonal to work with.');
+        } else if (att.length) {
+          head = 'Challenges the centre';
+          lines.push('The pawn on ' + mv.to + ' now attacks ' + att[0] + ', so it fights for the centre from the side. You do not need a pawn in the middle to control it.');
+        } else if (/^[ah]/.test(mv.to) && mv.from[0] === mv.to[0] && full <= 12) {
+          head = 'Edge pawn move';
+          lines.push('A pawn move on the edge does not fight for the centre, develop a piece or help the king. That makes it a slow move at this stage, unless it has a clear tactical reason.');
+        } else {
+          head = 'Pawn move';
+          lines.push('This pawn move supports your plan, but check that it does not weaken squares around your king or block a bishop.');
+          var op2 = opened(fenBefore, fenAfter, color, mv.to);
+          if (op2.length) lines.push('It opens the way for your ' + list(op2.map(function (o) { return NAME[o.t] + ' on ' + o.sq; })) + '.');
+        }
+      } else if ((piece === 'n' || piece === 'b') && mv.from[1] === homeRank(color) && (piece === 'n' ? /[bg]/ : /[cf]/).test(mv.from[0])) {
+        head = 'Develops the ' + tp;
+        lines.push('Developing means bringing a piece off its starting square so it can join the game. A piece that never moves cannot help you.');
+        var ctr = []; try { var cm = new Chess(withTurn(fenAfter, color)).moves({ square: mv.to, verbose: true }); ctr = cm.map(function (m) { return m.to; }).filter(function (s) { return CENTRE.indexOf(s) > -1; }); } catch (e) {}
+        if (ctr.length) lines.push('From ' + mv.to + ' it looks at the centre squares ' + list(ctr) + '.');
+        var rs = rescued(fenBefore, fenAfter, color, mv.to);
+        if (rs.length) lines.push('It also protects your ' + rs[0] + ', which was under attack and had no defender. Developing and defending in one move is the best kind of move.');
+        if (piece === 'b') {
+          var long = []; try { new Chess(withTurn(fenAfter, color)).moves({ square: mv.to, verbose: true }).forEach(function (m) { if (m.captured || /^[fg][27]$/.test(m.to)) long.push(m); }); } catch (e) {}
+          var hit = long.filter(function (m) { return m.to === (color === 'w' ? 'f7' : 'f2'); })[0];
+          if (hit) lines.push('It points at ' + hit.to + ', the weakest square in the opponent\'s camp early on, because only the king guards it.');
+        }
+        var capt = []; try { new Chess(withTurn(fenAfter, color)).moves({ square: mv.to, verbose: true }).forEach(function (m) { if (m.captured && m.captured !== 'k') capt.push(m); }); } catch (e) {}
+        if (capt.length) {
+          var c0 = capt.sort(function (a, b2) { return VAL[b2.captured] - VAL[a.captured]; })[0], already = lines.join(' ').indexOf(c0.to) > -1 && piece === 'b';
+          if (!already) lines.push(isDefended(fenAfter, c0.to, oppo) ? 'It also attacks the ' + NAME[c0.captured] + ' on ' + c0.to + '. That piece is protected for now, but it adds pressure and keeps the opponent busy.' : 'It also attacks the ' + NAME[c0.captured] + ' on ' + c0.to + ', which is not protected, so the opponent must react right away.');
+        }
+        if (piece === 'n' && /^[a-h][18]$/.test(mv.to) === false && /^[ah]/.test(mv.to)) lines.push('A knight on the edge sees few squares ("a knight on the rim is dim"), so look for a better square when you can.');
+      } else if (piece === 'q' && full <= 8 && (dBefore.knightsHome + dBefore.bishopsHome) >= 2) {
+        head = 'Early queen move';
+        lines.push('Careful: the queen is your most valuable piece, and bringing it out this early lets the opponent develop with tempo by attacking it with knights and bishops. Bring the knights and bishops out first.');
+        lines.push('There are exceptions when it makes a real threat, but then check that it cannot simply be chased away.');
+      } else if (piece === 'k' && dBefore.rights && (color === 'w' ? /[KQ]/.test(dBefore.rights) : /[kq]/.test(dBefore.rights))) {
+        head = 'Moves the king';
+        lines.push('Moving the king by hand costs you the right to castle. Castling is the best way to protect it and also wakes up a rook, so keep that option if you can.');
+      } else if (piece === 'r' && dev(fenAfter, color).castled && /^[def]/.test(mv.to)) {
+        head = 'Rook to the centre';
+        lines.push('With the king safe, the rook can take a central file. Behind your own pawn it supports that pawn and is ready for when the file opens.');
+      } else if (piece === 'r' && full <= 8) {
+        head = 'Early rook move';
+        lines.push('Rooks need open lines and usually wake up after the minor pieces are out and you have castled. At the moment the rook has few useful squares.');
+      } else if ((piece === 'n' || piece === 'b') && moved) {
+        head = 'Moves the same piece again';
+        lines.push('This ' + tp + ' already moved. Moving a piece twice in the opening, while other pieces are still at home, costs time. It is right only when the piece was in danger or the new square is clearly better, so check there is not a piece you could develop instead.');
+      } else if (piece === 'n' || piece === 'b') {
+        head = 'Repositions the ' + tp;
+        lines.push('This ' + tp + ' is already in play, so this is about putting it on a better square. Ask yourself what the new square attacks or protects.');
+      }
+      if (lines.length) {
+        if (moved && head.indexOf('same piece') < 0 && (piece === 'n' || piece === 'b')) lines.push('Note: this piece has already moved once, so be careful about spending more time on it before your other pieces are out.');
+        return { head: head, lines: lines, next: nextSteps(fenAfter, color) };
+      }
+    }
+
+    /* captures and trades */
+    if (mv.captured) {
+      var cv = VAL[mv.captured], mvv = VAL[piece];
+      var recap = hist.length && hist[hist.length - 1].captured && hist[hist.length - 1].to === mv.to;
+      head = recap ? 'Takes back' : 'Captures the ' + NAME[mv.captured];
+      if (recap) lines.push('The opponent just took here, and this takes the piece back so the material stays even.');
+      else if (cv > mvv) lines.push('A ' + NAME[piece] + ' takes a ' + NAME[mv.captured] + ', which is worth more, so on material alone this wins points. Always check that the square is not guarded.');
+      else if (cv === mvv) lines.push('An even trade: ' + NAME[piece] + ' for ' + NAME[mv.captured] + '. Trades help the side that is ahead and the side with the safer king. Ask whether they help you here.');
+      else lines.push('This gives up a ' + NAME[piece] + ' (worth about ' + mvv + ') for a ' + NAME[mv.captured] + ' (about ' + cv + '). It needs a good reason, such as a stronger attack or a better structure.');
+      return { head: head, lines: lines, next: nextSteps(fenAfter, color) };
+    }
+
+    /* middlegame and endgame ideas */
+    var before = moveCount(fenBefore, color, mv.from), after = moveCount(fenAfter, color, mv.to);
+    if (piece === 'r') {
+      var fileOpen = true, semi = true, b = ch2.board(), f = 'abcdefgh'.indexOf(mv.to[0]), r;
+      for (r = 0; r < 8; r++) { var q = b[r][f]; if (q && q.type === 'p') { fileOpen = false; if (q.color === color) semi = false; } }
+      if (fileOpen) { head = 'Rook to an open file'; lines.push('There are no pawns on the ' + mv.to[0] + '-file, so the rook can travel up and down it freely. Rooks belong on open files.'); }
+      else if (semi) { head = 'Rook to a half-open file'; lines.push('None of your own pawns stand on the ' + mv.to[0] + '-file, so your rook presses on the enemy pawn there.'); }
+      else { head = 'Moves the rook'; lines.push('The rook changes files. Look for the file where it will soon be able to enter the enemy camp.'); }
+      if ((color === 'w' && mv.to[1] === '7') || (color === 'b' && mv.to[1] === '2')) lines.push('A rook on the seventh rank attacks pawns from behind and pins the enemy king to the edge. It is one of the strongest posts a rook can have.');
+    } else if (piece === 'k') {
+      var minors = 0; ['n', 'b', 'r', 'q'].forEach(function (t) { minors += sqs(ch2, 'w', t).length + sqs(ch2, 'b', t).length; });
+      if (minors <= 5) { head = 'Activates the king'; lines.push('With fewer pieces on the board, the king stops being a target and becomes a fighter. Walk it towards the centre and towards the pawns that matter.'); }
+      else { head = 'Moves the king'; lines.push('Check that this makes the king safer rather than weaker. Moving it in the middlegame is rarely free.'); }
+    } else if (piece === 'p') {
+      var passed = true, bd = ch2.board(), ff = 'abcdefgh'.indexOf(mv.to[0]), rr, ff2, step = color === 'w' ? -1 : 1, rowTo = 8 - +mv.to[1];
+      for (ff2 = Math.max(0, ff - 1); ff2 <= Math.min(7, ff + 1); ff2++) for (rr = rowTo + step; rr >= 0 && rr < 8; rr += step) { var pp = bd[rr][ff2]; if (pp && pp.type === 'p' && pp.color === oppo) passed = false; }
+      if (passed && (color === 'w' ? +mv.to[1] >= 5 : +mv.to[1] <= 4)) { head = 'Pushes a passed pawn'; lines.push('Nothing in front of this pawn can stop it except pieces, so it is a runner. Passed pawns tie the opponent down. Make sure the pawn is protected as it advances.'); }
+      else { head = 'Pawn move'; lines.push('A pawn move is permanent because pawns cannot go back. Ask what squares this pawn leaves weak behind it, and what it now controls in front.'); }
+    } else {
+      head = 'Improves the ' + tp;
+      if (after > before + 1) lines.push('The ' + tp + ' now sees ' + after + ' squares instead of ' + before + '. More mobility means more options, and pieces are strongest when they are active.');
+      else if (after < before - 1) lines.push('This ' + tp + ' ends up with fewer options than before. That is fine only when it is guarding something or blocking an enemy plan.');
+      else lines.push('The ' + tp + ' changes squares. Good reasons to do that: attack something, protect something, or head for a better post.');
+    }
+    if (ch2.in_check()) lines.push('It also gives check, so the opponent must deal with the king first.');
+    return { head: head, lines: lines, next: nextSteps(fenAfter, color) };
+  }
+
+  root.Teacher = { purpose: purpose, plan: nextSteps };
+})(typeof window !== 'undefined' ? window : globalThis);
+
 </script><script>/* Jabari facial rig: an SVG character whose eyes, pupils, eyelids, brows, mouth, head, neck, body and hands are separate groups.
    Every facial feature is driven by numeric parameters. Parameters chase their targets with springs, so any change can be interrupted
    and blends smoothly into the next one. Expressions are plain data: register a new one with BrianRig.registerExpression(). */
@@ -4070,6 +4311,171 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
       ] }
   ]);
 })();
+
+/* Opening School: five classes where Jabari explains every move of an opening, why it is played, and what it prepares.
+   Same step types as the course (info, line, quiz, mv). Verified by test_school.js. */
+(function () {
+  function fa(s) { var c = new Chess(); s.split(/\s+/).forEach(function (m) { if (m) c.move(m, { sloppy: true }); }); return c.fen(); }
+  var START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  function info(title, body, o) { o = o || {}; return { t: 'info', title: title, body: body, fen: o.fen, hl: o.hl, flip: o.flip }; }
+  function quiz(q, opts, ans, why, fen) { return { t: 'quiz', q: q, opts: opts, ans: ans, why: why, fen: fen }; }
+  function line(title, fen, moves, intro, flip) { return { t: 'line', title: title, fen: fen, moves: moves, intro: intro, flip: !!flip }; }
+  function mv(fen, prompt, ln, why, hint) { return { t: 'mv', fen: fen, prompt: prompt, line: ln, why: why, strict: false, ok: [], hint: hint }; }
+  var RULES = 'Remember the three jobs of an opening: take or fight for the centre, bring out your pieces (knights, then bishops), and get your king safe by castling. If a move does one of those jobs, it is probably a good move.';
+
+  window.LESSONS = window.LESSONS.concat([
+    { id: 's1', school: true, week: 0, mins: 15, title: 'The Italian Game', side: 'White',
+      goal: 'Play a classic opening as White and know the reason for every move.',
+      practice: ['Play the Italian Game as White in your next 3 games.', 'After each game, open Review and check the first move where you left the plan.'],
+      steps: [
+        info('The plan in 30 seconds', ['The Italian Game is one of the oldest openings, and it is the perfect teacher because every move has an obvious job.', 'White takes the centre with e4, brings out the knight and the bishop, aims at the weak f7 square, builds a pawn centre with c3 and d3, and castles. ' + RULES], { fen: START }),
+        line('Jabari explains every move', START, [
+          { m: 'e4', n: 'White takes space in the centre. This one pawn move also opens two paths: one for the bishop on f1 and one for the queen. That is why 1.e4 is the most popular first move in chess.' },
+          { m: 'e5', n: 'Black copies the idea: a pawn in the centre, and now Black\'s bishop and queen can come out too. It also stops White from pushing the e-pawn further.' },
+          { m: 'Nf3', n: 'A knight comes out and attacks the pawn on e5. Knights come first because they have only a few good squares and the centre is the best one. Bishops can wait to see what the pawns do.' },
+          { m: 'Nc6', n: 'Black defends the e5 pawn and develops a piece in the same move. Two jobs in one move is the sign of a good move. Why not ...d6? It also protects e5, but it would shut in Black\'s own bishop on c8.' },
+          { m: 'Bc4', n: 'The bishop goes to its best diagonal and aims at f7. At the start of the game only the king protects f7, so it is the weakest square in Black\'s camp. Moving the bishop also clears f1 so White can castle soon.' },
+          { m: 'Bc5', n: 'Black does the same thing: bishop out, aiming at f2, and the way is clear for castling.' },
+          { m: 'c3', n: 'A quiet move with a big idea. It prepares d4, which would build a full pawn centre and attack Black\'s bishop and e5 pawn. It also gives the bishop a retreat square on b3.' },
+          { m: 'Nf6', n: 'Black develops the last knight and attacks the e4 pawn at the same time.' },
+          { m: 'd3', n: 'White chooses the calm way. The pawn protects e4, which the knight is attacking, and it opens the diagonal for the bishop on c1. This quiet version is called the Giuoco Pianissimo, Italian for "the very quiet game".' },
+          { m: 'd6', n: 'Black protects e5 with a pawn and frees the bishop on c8. Both sides have now built the same solid structure.' },
+          { m: 'O-O', n: 'White castles. The king is tucked away behind its pawns and the rook leaves the corner. Notice that White did not move any piece twice. Every move had a job.' },
+          { m: 'O-O', n: 'Black castles too. Now the real middlegame can start, with both kings safe.' },
+          { m: 'Re1', n: 'The rook goes behind the e4 pawn. It supports the pawn and is ready for the moment the e-file opens. A rook belongs on a file that is about to open.' },
+          { m: 'a6', n: 'Black gives the bishop a retreat on a7 and prepares ...b5 to hit the bishop on c4.' },
+          { m: 'Bb3', n: 'The bishop steps back out of reach of ...b5 and still aims at f7. Moving a developed piece a second time is fine when it saves the piece and keeps the pressure.' }
+        ], ['Press Next to play the moves one at a time. For each move, ask yourself which of the three jobs it does: centre, development or king safety.'].join(' ')),
+        quiz('Why does White play Bc4 on move 3?', ['It points at f7, a square only the king protects, and it clears the way to castle', 'It wins a pawn by force', 'It stops Black from castling', 'It is the only legal bishop move'], 0, 'The bishop reaches a strong diagonal aimed at the weak f7 square, and moving it off f1 lets White castle. That is two of the three jobs in one move.', START),
+        quiz('Black\'s knight on f6 attacks the e4 pawn. What does 5.d3 do about it?', ['It protects the pawn and opens the bishop on c1', 'It attacks the knight', 'It threatens mate', 'It blocks the bishop on c4'], 0, 'A pawn on d3 defends e4, so there is no threat. It also opens the c1-h6 diagonal for the bishop, so one quiet move does two useful things.', fa('e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6')),
+        quiz('Which rule does this opening teach best?', ['Bring out knights and bishops before you move the queen, and castle early', 'Move the same piece many times to attack quickly', 'Push as many pawns as you can', 'Keep the king in the middle for as long as possible'], 0, 'Every move in the Italian develops a piece, controls the centre or protects the king. The queen never moved, and no piece moved twice until Bb3.'),
+        mv(START, 'Your turn. Play the first four moves of the Italian Game as White: e4, Nf3, Bc4 and c3. Jabari will answer for Black.', ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4', 'f8c5', 'c2c3', 'g8f6'], 'You played e4 (centre), Nf3 (develop and attack), Bc4 (aim at f7) and c3 (prepare d4). That is the Italian Game.', 'Start by taking the centre with the king\'s pawn.'),
+        info('Take it to the board', ['You now know what each move is for. In your next games, say out loud (or in your head) the job of each move before you play it. If you cannot name the job, find a better move.', 'If your opponent leaves the line, do not panic. You do not need to remember anything. Keep doing the three jobs: centre, pieces, king.'], { fen: fa('e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O Re1 a6 Bb3') })
+      ] },
+
+    { id: 's2', school: true, week: 0, mins: 15, title: 'The London System', side: 'White',
+      goal: 'Learn a solid setup as White that works against almost anything.',
+      practice: ['Play the London System as White in your next 3 games.', 'Notice how little you have to change when Black plays different moves.'],
+      steps: [
+        info('The plan in 30 seconds', ['The London System is a setup, not a sequence. White plays the same moves almost whatever Black does: d4, Nf3, Bf4, e3, c3, Nbd2, Bd3 and castle.', 'Its strength is a solid pawn chain, and a bishop that is developed before the pawns can block it. It is perfect when you want to understand a position instead of memorising lines.'], { fen: START }),
+        line('Jabari explains every move', START, [
+          { m: 'd4', n: 'The same idea as 1.e4: a pawn in the centre. The d4 pawn is protected by the queen from the very first move, which makes it a little safer. It opens the diagonal for the bishop on c1.' },
+          { m: 'd5', n: 'Black matches with a centre pawn of his own.' },
+          { m: 'Nf3', n: 'The knight comes out. It protects the d4 pawn and controls the key e5 square.' },
+          { m: 'Nf6', n: 'Black develops and controls e4 and d5.' },
+          { m: 'Bf4', n: 'The signature move. The bishop on c1 comes out BEFORE White plays e3. If White played e3 first, that pawn would close the bishop in. Get the bishop out first, then close the door behind it.' },
+          { m: 'e6', n: 'Black opens a diagonal for his own bishop on f8 and protects d5. The price is that his c8 bishop is now locked behind the e6 pawn.' },
+          { m: 'e3', n: 'Now White plays e3. It protects the bishop on f4 and the d4 pawn, and it opens the diagonal for the bishop on f1.' },
+          { m: 'c5', n: 'Black attacks the d4 pawn from the side. Hitting the centre with a pawn from the flank is a key idea in many openings.' },
+          { m: 'c3', n: 'White adds another defender to d4. The pawns on c3, d4 and e3 now form a solid chain, so the pieces are free to develop without worrying about d4.' },
+          { m: 'Nc6', n: 'Black adds a second attacker on d4 and develops a piece.' },
+          { m: 'Nbd2', n: 'The last knight comes out to d2, not c3. If it went to c3, it would block the pawn that protects d4. From d2 it still controls the centre and heads for e4.' },
+          { m: 'Bd6', n: 'Black\'s bishop attacks White\'s bishop on f4, offering a trade.' },
+          { m: 'Bg3', n: 'White keeps the bishop. If Black takes on g3, White recaptures with the h-pawn and gets an open h-file for the rook. White does not mind that trade.' },
+          { m: 'O-O', n: 'Black castles and puts the king to safety.' },
+          { m: 'Bd3', n: 'The last bishop comes out and aims at the kingside. Every piece is developed. Next: castle, and then think about the break e4.' }
+        ], 'Press Next and watch how each move builds the same solid structure.'),
+        quiz('Why does White play Bf4 BEFORE e3?', ['After e3 the bishop on c1 would be blocked in by its own pawn', 'Bishops cannot move after e3', 'e3 is illegal before Bf4', 'It threatens mate'], 0, 'A bishop shut in by its own pawns is a very common beginner problem. Develop the bishop first, then play the pawn move.', fa('d4 d5 Nf3 Nf6')),
+        quiz('Why does White play Nbd2 instead of Nc3?', ['The c3 pawn protects d4, and a knight on c3 would be in its way', 'Knights cannot go to c3', 'Nc3 loses a pawn', 'Nbd2 gives check'], 0, 'The pawn chain c3-d4-e3 is the backbone of the setup. The knight goes to d2 so it does not get in the way of the pawn.', fa('d4 d5 Nf3 Nf6 Bf4 e6 e3 c5 c3 Nc6')),
+        quiz('What is the main strength of the London System?', ['A solid structure and a setup that works against almost any reply', 'It wins by force in ten moves', 'It never needs castling', 'It needs a lot of memorised theory'], 0, 'You can play the same plan again and again, so you spend your thinking time on the position, not on remembering moves.'),
+        mv(START, 'Your turn. Play the London System start: d4, Nf3, Bf4 and e3. Jabari will answer for Black.', ['d2d4', 'd7d5', 'g1f3', 'g8f6', 'c1f4', 'e7e6', 'e2e3', 'c7c5'], 'd4 took the centre, Nf3 developed, Bf4 got the bishop out before the pawn closed it in, and e3 completed the chain. That is the London.', 'Open with the queen\'s pawn.'),
+        info('Take it to the board', ['In your games, play d4, Nf3, Bf4, e3, c3, Nbd2 and Bd3, then castle. If Black attacks d4, protect it. If Black plays ...Bd6, keep your bishop with Bg3.', RULES], { fen: fa('d4 d5 Nf3 Nf6 Bf4 e6 e3 c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3') })
+      ] },
+
+    { id: 's3', school: true, week: 0, mins: 15, title: 'The Queen\'s Gambit', side: 'White',
+      goal: 'Understand how to fight for the centre with a flank pawn.',
+      practice: ['Play 1.d4 and 2.c4 as White in your next 3 games.', 'Notice what Black does with the pawn on d5.'],
+      steps: [
+        info('The plan in 30 seconds', ['The Queen\'s Gambit starts 1.d4 d5 2.c4. White attacks Black\'s d5 pawn with the c-pawn. It is called a gambit because it looks like White offers a pawn, but if Black takes it, White gets the pawn back and a stronger centre.', 'The idea: remove Black\'s centre pawn, so White can take the middle. It is one of the best lessons in how to fight for the centre without a pawn on e4.'], { fen: fa('d4 d5 c4') }),
+        line('Jabari explains every move', START, [
+          { m: 'd4', n: 'A centre pawn, protected by the queen, that opens the diagonal for the bishop on c1.' },
+          { m: 'd5', n: 'Black answers in the centre.' },
+          { m: 'c4', n: 'The big move. The c-pawn attacks d5. If it is exchanged off, White\'s d4 pawn will rule the centre alone. This is the Queen\'s Gambit.' },
+          { m: 'e6', n: 'Black "declines": he protects d5 with the e-pawn instead of taking on c4. It is solid and it opens the bishop on f8. The price: the bishop on c8 is now stuck behind the e6 pawn.' },
+          { m: 'Nc3', n: 'A second attacker on d5. Developing a knight to the centre while adding pressure is a great combination.' },
+          { m: 'Nf6', n: 'Black develops and adds a second defender to d5.' },
+          { m: 'Bg5', n: 'The bishop pins the knight on f6 against the queen. The knight is one of d5\'s defenders, so pinning it increases the pressure on d5.' },
+          { m: 'Be7', n: 'Black unpins by putting the bishop behind the knight, and prepares to castle.' },
+          { m: 'e3', n: 'A solid move. The e3 pawn supports d4 and opens the diagonal for the bishop on f1.' },
+          { m: 'O-O', n: 'Black castles. His king is safe, but the bishop on c8 is still locked in. White\'s plan is to keep the pressure.' },
+          { m: 'Nf3', n: 'The last knight comes out and protects d4. Now White has two knights, one bishop and the pawns all working together.' },
+          { m: 'Nbd7', n: 'Black develops the last knight, and prepares ...c5 or ...e5 to free his position.' },
+          { m: 'Rc1', n: 'A rook belongs on a file that is going to open. The c-file will open after cxd5 or ...dxc4. Putting the rook there early is a very useful habit.' },
+          { m: 'c6', n: 'Black adds one more defender to d5, and prepares ...dxc4 to free the c8 bishop afterwards.' },
+          { m: 'Bd3', n: 'The last minor piece comes out. All of White\'s pieces are developed except the king, which castles next. A textbook opening.' }
+        ], 'Press Next and ask why each side plays on d5.'),
+        quiz('In 1.d4 d5 2.c4, what is White really trying to do?', ['Pressure the d5 pawn so White can take over the centre', 'Give away a pawn for nothing', 'Attack the black king', 'Trap the black queen'], 0, 'The c4 pawn attacks d5. If Black takes c4, White plays e3 or Nf3 and takes the pawn back with a bigger centre.', fa('d4 d5 c4')),
+        quiz('Why does Black play 2...e6?', ['It protects d5 solidly, but it locks in the c8 bishop', 'It attacks c4', 'It wins a pawn', 'It threatens Qh4'], 0, 'The e6 pawn guards d5, but it also blocks the bishop on c8. Freeing that bishop is Black\'s main task in this opening.', fa('d4 d5 c4 e6')),
+        quiz('Why is 4.Bg5 a good move?', ['It pins the knight on f6, which is one of d5\'s defenders, so the pressure on d5 grows', 'It threatens mate on h7', 'It traps the queen', 'It wins a pawn on e4'], 0, 'The knight on f6 guards d5. A pinned piece cannot move freely, so White\'s attack on d5 gets stronger.', fa('d4 d5 c4 e6 Nc3 Nf6')),
+        mv(START, 'Your turn. Play d4, c4, Nc3 and Bg5 as White. Jabari will answer for Black.', ['d2d4', 'd7d5', 'c2c4', 'e7e6', 'b1c3', 'g8f6', 'c1g5', 'f8e7'], 'd4 and c4 fought for the centre, Nc3 added a second attacker to d5, and Bg5 pinned a defender. That is the Queen\'s Gambit Declined.', 'Start with the queen\'s pawn.'),
+        info('Take it to the board', ['If Black captures with ...dxc4, do not panic. Play e3 or Nf3 and win the pawn back, then build the centre with e4.', 'If Black does something else, keep the plan: pressure d5, develop knights and bishops, castle. ' + RULES], { fen: fa('d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 Nbd7 Rc1 c6 Bd3') })
+      ] },
+
+    { id: 's4', school: true, week: 0, mins: 15, title: 'The Caro-Kann Defence', side: 'Black',
+      goal: 'Learn a rock-solid reply to 1.e4 as Black.',
+      practice: ['Answer 1.e4 with 1...c6 in your next 3 games as Black.', 'Remember the key idea: bishop out BEFORE ...e6.'],
+      steps: [
+        info('The plan in 30 seconds', ['The Caro-Kann is a solid answer to 1.e4. Black plays ...c6 and ...d5, challenges the centre at once, and keeps a healthy pawn structure.', 'The big idea: the bishop on c8 comes out to f5 or g4 BEFORE Black plays ...e6. In many other openings that bishop gets locked in. Here it is the star. You are Black in this class, so the board is turned around.'], { fen: fa('e4'), flip: true }),
+        line('Jabari explains every move', START, [
+          { m: 'e4', n: 'White takes the centre.' },
+          { m: 'c6', n: 'The Caro-Kann. This quiet pawn move prepares ...d5 with a pawn to support it. It does not block the bishop on c8, which is the whole point.' },
+          { m: 'd4', n: 'White builds a big centre with two pawns.' },
+          { m: 'd5', n: 'Black challenges the centre straight away. The c6 pawn protects d5, and the queen does too.' },
+          { m: 'Nc3', n: 'White protects the e4 pawn and attacks d5.' },
+          { m: 'dxe4', n: 'Black takes. This removes White\'s centre pawn and opens the diagonal for the bishop. White will recapture.' },
+          { m: 'Nxe4', n: 'White recaptures and the knight is now well placed in the centre.' },
+          { m: 'Bf5', n: 'The key idea of the whole opening. The bishop comes out to f5, outside the pawn chain, before ...e6 closes the diagonal. It also attacks the knight on e4.' },
+          { m: 'Ng3', n: 'The knight retreats and attacks the bishop on f5. It is still active, and it eyes the h5 and f5 squares.' },
+          { m: 'Bg6', n: 'The bishop steps back to safety on g6. It is still on a good diagonal and it keeps an eye on the white knight.' },
+          { m: 'h4', n: 'White threatens h5 to chase the bishop away. This is a sharp plan.' },
+          { m: 'h6', n: 'A useful pawn move: it stops White\'s knight or bishop from jumping to g5, and it gives the bishop a retreat square.' },
+          { m: 'Nf3', n: 'White develops a knight.' },
+          { m: 'Nd7', n: 'Black develops the knight to d7, where it does not block the bishop, and prepares ...Ngf6.' },
+          { m: 'h5', n: 'White pushes the pawn and attacks the bishop.' },
+          { m: 'Bh7', n: 'The bishop retreats but remains safe and active on a long diagonal. White has spent several moves on pawns, while Black has developed pieces.' },
+          { m: 'Bd3', n: 'White offers to trade bishops.' },
+          { m: 'Bxd3', n: 'Black accepts the trade. The bishop was Black\'s best piece, but it was getting short of space, and trading it for White\'s good bishop is fine.' },
+          { m: 'Qxd3', n: 'White recaptures with the queen.' },
+          { m: 'e6', n: 'Only now does Black play ...e6, because the bishop is no longer locked behind it. Black has a solid position, and the plan is ...Ngf6, ...Bd6 and castle.' }
+        ], 'Press Next. You play Black, so watch how each Black move solves a problem.', true),
+        quiz('What is the key idea of 4...Bf5 in the Caro-Kann?', ['Develop the bishop outside the pawn chain before playing ...e6', 'Win a pawn', 'Attack the king', 'Block the d-file'], 0, 'In many openings the bishop on c8 gets locked behind the pawn on e6. Here Black plays it out first, then closes the diagonal behind it.', fa('e4 c6 d4 d5 Nc3 dxe4 Nxe4')),
+        quiz('Why does Black play 1...c6 first?', ['It supports ...d5 with a pawn, without blocking the bishop on c8', 'It attacks the queen', 'It opens the h-file', 'It castles at once'], 0, 'The c6 pawn will protect d5. That keeps the structure solid and lets Black challenge the centre on move two.', fa('e4')),
+        quiz('White plays h5 and attacks the bishop on g6. What is Black\'s best reaction?', ['Retreat the bishop to h7, where it is safe and active', 'Leave it so it gets taken', 'Trade queens', 'Play ...a5'], 0, 'The bishop stays alive and keeps a strong diagonal. White has moved pawns while Black developed.', fa('e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7')),
+        mv(fa('e4'), 'Your turn. You are Black. Play c6, d5, dxe4 and Bf5 and Jabari will answer for White.', ['c7c6', 'd2d4', 'd7d5', 'b1c3', 'd5e4', 'c3e4', 'c8f5', 'e4g3'], 'c6 prepared the centre, d5 challenged it, dxe4 opened the diagonal and Bf5 developed the bishop before e6. That is the Caro-Kann.', 'Start with the pawn on c7.'),
+        info('Take it to the board', ['As Black, answer 1.e4 with c6. If White plays something other than d4, keep the same plan: ...d5, bring the bishop out, and then ...e6.', RULES], { fen: fa('e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7 h5 Bh7 Bd3 Bxd3 Qxd3 e6'), flip: true })
+      ] },
+
+    { id: 's5', school: true, week: 0, mins: 15, title: 'The Slav Defence', side: 'Black',
+      goal: 'Learn a solid reply to 1.d4 as Black, with an active bishop.',
+      practice: ['Answer 1.d4 with ...d5 and ...c6 in your next 3 games as Black.', 'Notice when your c8 bishop comes out.'],
+      steps: [
+        info('The plan in 30 seconds', ['The Slav is Black\'s answer to the Queen\'s Gambit. Black plays ...d5, then ...c6 to protect it, so the bishop on c8 is not locked in.', 'The big idea is the same as in the Caro-Kann: bring the bishop out BEFORE playing ...e6. You play Black here, so the board is turned around.'], { fen: fa('d4'), flip: true }),
+        line('Jabari explains every move', START, [
+          { m: 'd4', n: 'White takes the centre.' },
+          { m: 'd5', n: 'Black takes a share of the centre.' },
+          { m: 'c4', n: 'White attacks the d5 pawn with the Queen\'s Gambit.' },
+          { m: 'c6', n: 'The Slav. The pawn protects d5 and does not block the bishop on c8, unlike ...e6. That bishop will be Black\'s best piece.' },
+          { m: 'Nf3', n: 'White develops and protects d4.' },
+          { m: 'Nf6', n: 'Black develops and adds another defender to d5.' },
+          { m: 'Nc3', n: 'White adds more pressure on d5.' },
+          { m: 'dxc4', n: 'Now Black takes the pawn. The c4 pawn is hard for White to win back at once, and the capture opens the diagonal for the bishop.' },
+          { m: 'a4', n: 'White stops ...b5, which would have defended the extra pawn. Without the b5 pawn, White will win the c4 pawn back soon.' },
+          { m: 'Bf5', n: 'The key move. The bishop gets out BEFORE ...e6 closes its diagonal, and it controls e4, so White cannot easily play e4 himself.' },
+          { m: 'e3', n: 'White prepares to win the pawn back with Bxc4.' },
+          { m: 'e6', n: 'Only now does Black play ...e6. It opens the bishop on f8 and protects the centre. The c8 bishop is already out, so it is not locked in.' },
+          { m: 'Bxc4', n: 'White takes the pawn back, so material is equal, and the bishop develops.' },
+          { m: 'Bb4', n: 'Black pins the knight on c3 against the king, because d2 is empty. That puts pressure on the centre and it takes the e4 square away from the knight.' },
+          { m: 'O-O', n: 'White castles. That ends the pin, and the king is safe.' },
+          { m: 'Nbd7', n: 'Black develops the last minor piece and prepares to castle. All Black\'s pieces are out except the king and rooks.' }
+        ], 'Press Next. Look for the moment the c8 bishop comes out.', true),
+        quiz('What does 2...c6 do compared with 2...e6?', ['It protects d5 without locking in the bishop on c8', 'It attacks the pawn on c4', 'It threatens a quick mate', 'It makes castling impossible'], 0, 'The c6 pawn guards d5 and leaves the c8-h3 diagonal open, so the bishop can come out later.', fa('d4 d5 c4')),
+        quiz('Why does Black play ...Bf5 before ...e6?', ['So the bishop gets out before the e6 pawn closes its diagonal', 'To attack the queen', 'Because ...e6 is illegal', 'To castle at once'], 0, 'The bishop on c8 is the piece Black worries about. After ...e6 it would be locked in, so it comes out first.', fa('d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4')),
+        quiz('What does 7...Bb4 do?', ['It pins the knight on c3 against the white king, and adds pressure on the centre', 'It wins a pawn at once', 'It attacks the queen', 'It blocks the e-file'], 0, 'With d2 empty, the knight on c3 is pinned to the king on e1. White usually castles to end the pin.', fa('d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 e3 e6 Bxc4')),
+        mv(fa('d4'), 'Your turn. You are Black. Play d5, c6, Nf6 and dxc4. Jabari will answer for White.', ['d7d5', 'c2c4', 'c7c6', 'g1f3', 'g8f6', 'b1c3', 'd5c4', 'a2a4'], 'd5 took a share of the centre, c6 protected it without blocking the bishop, Nf6 developed, and dxc4 took the pawn and opened the bishop\'s diagonal.', 'Start with the d-pawn.'),
+        info('Take it to the board', ['As Black against 1.d4, play ...d5 and ...c6. Get the bishop on c8 out before ...e6. If White plays something else, keep the plan.', RULES], { fen: fa('d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 e3 e6 Bxc4 Bb4 O-O Nbd7'), flip: true })
+      ] }
+  ]);
+})();
 </script>
 <script>(function () {
   'use strict';
@@ -4211,10 +4617,18 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
     var id = 'r' + (++regN); REG[id] = r;
     return '<div class="bbtns"><button type="button" data-wn="' + id + '">Why not the other moves?</button></div><div class="wnout" id="wn-' + id + '"></div>' + askHTML(id);
   }
+  function teachHTML(fen, vm, hist, title) {
+    var t = null; try { t = vm && window.Teacher ? Teacher.purpose(fen, vm, hist || []) : null; } catch (e) {}
+    if (!t) return '';
+    return '<section class="sec teach"><h5>' + esc(title) + ': ' + esc(t.head) + '</h5>' + t.lines.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + (t.next ? '<p class="plan"><b>The plan:</b> ' + esc(t.next) + '</p>' : '') + '</section>';
+  }
+  function teachOpp(fen, mv, hist) {
+    try { var c = new Chess(fen), vm = c.move({ from: mv.from, to: mv.to, promotion: mv.promotion || 'q' }); return vm ? teachHTML(fen, vm, hist, 'What they are up to') : ''; } catch (e) { return ''; }
+  }
   function coachPanel(r) {
     var br = r._br || (r._br = Brian.reactJudge(r));
     var after = r.userSteps[0] ? r.userSteps[0].fenAfter : null;
-    return Brian.say(br.mood, br.text) + judgeHTML(r) + (after ? bigPicture(after, r.userMv.color) : '') + coachExtras(r);
+    return Brian.say(br.mood, br.text) + teachHTML(r.fenBefore, r.userMv, r.hist, 'Why this move') + judgeHTML(r) + (after ? bigPicture(after, r.userMv.color) : '') + coachExtras(r);
   }
   function wnHTML(list) {
     if (!list.length) return '<p class="small">I looked at the other candidate moves and none of them deserve a special mention.</p>';
@@ -4548,7 +4962,7 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
     });
   }
   function showCoach(r) {
-    P.lastR = r; $('#pCoach').innerHTML = coachPanel(r);
+    r.hist = P.ch.history({ verbose: true }).slice(0, -1); P.lastR = r; $('#pCoach').innerHTML = coachPanel(r);
     jab('judge', { same: r.same, key: r.key, mate: /#/.test(r.userMv.san) });
     P.log.push({ san: r.userMv.san, key: r.key, loss: r.loss });
     logHabit(r); save();
@@ -4581,7 +4995,7 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
     else if (n.kind === 'threat') { mood = 'thinking'; line = Brian.pick('ot', Brian.L.oppThreat); }
     else if (n.kind === 'gift') { mood = 'smirk'; line = Brian.pick('og', Brian.L.oppGift); }
     else { mood = 'happy'; line = Brian.pick('oq', Brian.L.oppQuiet); }
-    var h = Brian.say(mood, line) + '<h5 class="oh">They played ' + esc(n.san) + '</h5>' + n.bits.concat(n.tail).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
+    var h = Brian.say(mood, line) + '<h5 class="oh">They played ' + esc(n.san) + '</h5>' + n.bits.concat(n.tail).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + teachOpp(fen, mv, P.ch.history({ verbose: true }).slice(0, -1));
     var host = $('#pOpp'); host.hidden = false; host.innerHTML = h;
   }
   function endGame() {
@@ -4735,13 +5149,13 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
     R.board.render(after || mv.fenBefore, { flip: flip, last: [mv.from, mv.to] });
     var h = '<div class="titlerow"><h3>' + (mv.color === 'w' ? mv.no + '. ' : mv.no + '... ') + esc(mv.san) + '</h3><span class="chip' + (mv.mine ? ' good' : '') + '">' + (mv.mine ? 'Your move' : 'Opponent') + '</span></div>';
     jab(mv.mine ? 'judge' : 'opponentMove', mv.mine ? { same: r.same, key: r.key, mate: /#/.test(mv.san) } : { from: mv.from, to: mv.to, kind: 'quiet' });
-    if (mv.mine) h += coachPanel(r);
+    if (mv.mine) { r.hist = R.results.slice(0, TR.i).map(function (z) { return z.r.userMv; }); h += coachPanel(r); }
     else {
       var n = Coach.narrateOpp(mv.fenBefore, { from: mv.from, to: mv.to, promotion: mv.promotion, san: mv.san, color: mv.color, piece: r.userMv.piece, captured: r.userMv.captured, flags: r.userMv.flags });
       var slip = r.key === 'mistake' || r.key === 'blunder' || r.key === 'inacc';
       var mood = slip ? 'smirk' : n.kind === 'threat' ? 'thinking' : 'happy';
       var line = slip ? (r.key === 'inacc' ? 'They slipped a little here. Let me show you the chance it gave.' : 'Ooh, they slipped here! Let\'s see what you could have done about it.') : n.kind === 'threat' ? Brian.pick('ot', Brian.L.oppThreat) : Brian.pick('oq', Brian.L.oppQuiet);
-      h += Brian.say(mood, line) + n.bits.concat(n.tail).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
+      h += Brian.say(mood, line) + n.bits.concat(n.tail).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + teachOpp(mv.fenBefore, mv, R.results.slice(0, TR.i).map(function (z) { return z.r.userMv; }));
       if (slip) {
         h += '<section class="sec"><h5>What the engine thinks</h5><p>' + esc(mv.san) + ' was an ' + (r.key === 'inacc' ? 'inaccuracy' : r.key) + '. The engine preferred ' + esc(r.bestMv.san) + '.</p>';
         if (r.reply) { var rt = Coach.tactics(r.reply.fenBefore, r.reply.mv).map(function (z) { return Coach.sentence(z, r.reply.mv); }).filter(Boolean).slice(0, 1); h += '<p>Your best answer was <b>' + esc(r.reply.san) + '</b>. ' + esc(rt[0] || 'It keeps the advantage and stays safe.') + '</p>'; }
@@ -4760,7 +5174,7 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
   });
 
   /* ---------------- LEARN (12-week course) ---------------- */
-  var LES = window.LESSONS;
+  var LES = window.LESSONS.filter(function (l) { return !l.school; }), SCH = window.LESSONS.filter(function (l) { return l.school; });
   var LZ = { les: null, i: 0, cur: null, ch: null, sel: null, marks: [], expect: [], solved: false, tries: 0, busy: false, last: [], idx: 0, fens: [], vms: [], count: 0, flip: false, hintSq: [], fb: '', board: null };
   LZ.board = new Board($('#lBoard'), onTapLearn);
 
@@ -4814,15 +5228,22 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
       var st = S.learn[l.id], status = st && st.done ? '<span class="chip good">Done</span>' : (st && st.step > 0 ? '<span class="chip">In progress</span>' : (nxt && nxt.id === l.id ? '<span class="chip good">Start here</span>' : ''));
       h += '<button type="button" class="lesson' + (nxt && nxt.id === l.id ? ' next' : '') + '" data-lesson="' + l.id + '"><span class="wk">Week ' + l.week + '</span><span class="lt"><b>' + esc(l.title) + '</b><span>' + esc(l.goal) + '</span></span>' + status + '</button>';
     });
-    h += '</div>';
+    h += '</div></div>';
+    var sdone = SCH.filter(lessonDone).length;
+    h += '<div class="card school"><div class="titlerow"><h2>Opening School</h2><span class="chip">' + sdone + ' of ' + SCH.length + ' classes done</span></div><p class="note">Short classes where Jabari explains every move of an opening: what it does, why it is played, and what it prepares. Each class ends with a turn at the board. Take them in any order.</p><div class="lessons">';
+    SCH.forEach(function (l) {
+      var st = S.learn[l.id], status = st && st.done ? '<span class="chip good">Done</span>' : (st && st.step > 0 ? '<span class="chip">In progress</span>' : '');
+      h += '<button type="button" class="lesson" data-lesson="' + l.id + '"><span class="wk">' + esc(l.side) + '</span><span class="lt"><b>' + esc(l.title) + '</b><span>' + esc(l.goal) + '</span></span>' + status + '</button>';
+    });
+    h += '</div></div>';
     host.innerHTML = h;
   }
 
   /* ---- player ---- */
   function startLesson(id) {
-    var l = LES.filter(function (x) { return x.id === id; })[0]; if (!l) return;
+    var l = window.LESSONS.filter(function (x) { return x.id === id; })[0]; if (!l) return;
     LZ.les = l; var st = lstate(id); LZ.i = st.done ? 0 : Math.min(st.step, l.steps.length - 1);
-    $('#lHome').hidden = true; $('#lPlayer').hidden = false; $('#lTitle').textContent = 'Week ' + l.week + ': ' + l.title;
+    $('#lHome').hidden = true; $('#lPlayer').hidden = false; $('#lTitle').textContent = l.school ? 'Opening School: ' + l.title : 'Week ' + l.week + ': ' + l.title;
     renderStep(); window.scrollTo(0, 0);
   }
   function leaveLesson() { $('#lPlayer').hidden = true; $('#lHome').hidden = false; renderLearnHome(); renderFocus(); }
