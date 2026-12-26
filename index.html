@@ -317,6 +317,30 @@ button:not(.primary):not([aria-pressed]):hover { background: var(--info-bg); bor
 .sec.teach ul { margin: 0; padding-left: 20px; } .sec.teach li { margin: 0 0 6px; }
 .sec.teach ul.cands { list-style: none; padding: 0; } .sec.teach ul.cands li { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; }
 .sec.teach ul.cands b { color: var(--blue-dk); font-size: 1.1rem; margin-right: 4px; }
+
+/* ---- Jabari with a speech-bubble note beside him ---- */
+.wrap { max-width: 1120px; }
+.coachrow { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: start; }
+.coachrow .bstage { margin: 0; position: sticky; top: 8px; }
+.coachrow .bstage svg { width: 100%; max-height: 170px; }
+.coachrow .bstage::before { display: none; }
+.note { position: relative; background: #fff; border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 20px; padding: 14px 16px; max-height: 560px; overflow-y: auto; font-size: 1.05rem; animation: popin .25s ease-out both; }
+.note::before { content: ""; position: absolute; left: -11px; top: 28px; width: 18px; height: 18px; background: #fff; border-left: 2px solid var(--line); border-bottom: 2px solid var(--line); transform: rotate(45deg); }
+.note > p { margin: 0; font-weight: 700; }
+.note .sec.teach { background: none; border: 0; padding: 0; margin: 0; }
+@media (max-width: 640px) {
+  .coachrow { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; }
+  .coachrow .bstage svg { max-height: 110px; }
+  .note { max-height: none; padding: 12px 14px; font-size: 1rem; }
+  .note::before { top: 22px; }
+  .sec.teach .topen { margin-left: 0; }
+  .sec.teach .tmv { font-size: 1.2rem; }
+}
+.note { overflow: visible; max-height: none; }
+.note .sec.teach { max-height: 540px; overflow-y: auto; padding-right: 4px; }
+.note, .note p, .note li, .note .sec p { color: var(--fg); }
+.note .sec.teach h4 { color: var(--fg); }
+@media (max-width: 640px) { .note .sec.teach { max-height: none; } }
 /* Piece art: cburnett set (Colin M. L. Burnett), from chessground, GPLv2+/CC-BY-SA */
 .pc { background: center / contain no-repeat; }
 .pc.wh.p { background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PHBhdGggZD0iTTIyLjUgOWMtMi4yMSAwLTQgMS43OS00IDQgMCAuODkuMjkgMS43MS43OCAyLjM4QzE3LjMzIDE2LjUgMTYgMTguNTkgMTYgMjFjMCAyLjAzLjk0IDMuODQgMi40MSA1LjAzLTMgMS4wNi03LjQxIDUuNTUtNy40MSAxMy40N2gyM2MwLTcuOTItNC40MS0xMi40MS03LjQxLTEzLjQ3IDEuNDctMS4xOSAyLjQxLTMgMi40MS01LjAzIDAtMi40MS0xLjMzLTQuNS0zLjI4LTUuNjIuNDktLjY3Ljc4LTEuNDkuNzgtMi4zOCAwLTIuMjEtMS43OS00LTQtNHoiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg=='); }
@@ -382,7 +406,7 @@ button:not(.primary):not([aria-pressed]):hover { background: var(--info-bg); bor
     <div class="split">
       <div><div id="pBoard"></div><div class="status" id="pStatus"></div><div id="pScan"></div></div>
       <div class="panel">
-        <div class="card bstage" id="pStage" aria-label="Jabari"></div>
+        <div class="coachrow"><div class="card bstage" id="pStage" aria-label="Jabari"></div><div class="note" id="pNote" aria-live="polite"><p>Make a move and I will explain it here, square by square.</p></div></div>
         <div class="card oppcard" id="pOpp" hidden></div>
         <div class="card" id="pCoach"></div>
         <div class="card" id="pSteps"><b>Your 3-step check, every move</b><ol class="three"><li>What is my opponent threatening?</li><li>What are my checks, captures and threats?</li><li>After my move, is anything of mine loose?</li></ol></div>
@@ -5024,7 +5048,7 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
     var col = chosenColor === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : chosenColor === 's' ? 'w' : chosenColor;
     P.self = chosenColor === 's'; P.view = 'w'; P.spin = true; $('#pSpin').hidden = !P.self; $('#pSpin').textContent = 'Auto-turn board: On'; $('#pBoard').classList.remove('turning');
     P.ch = new Chess(); P.color = col; P.level = chosenLevel; P.over = false; P.sel = null; P.busy = false; P.last = []; P.log = []; P.hintStage = 0; P.hintMove = null; P.pgn = ''; P.lastR = null; P.pre = null; P.preSel = null;
-    $('#pSetup').hidden = true; $('#pGame').hidden = false; Brian.resetStreak(); jab('idle'); $('#pOpp').hidden = true; $('#pCoach').innerHTML = Brian.say('happy', Brian.pick('gs', Brian.L.gameStart)) + '<p class="muted">Make your first move. After every move Jabari grades it and explains why, including why the other moves were not played.</p>';
+    $('#pSetup').hidden = true; $('#pGame').hidden = false; Brian.resetStreak(); jab('idle'); $('#pNote').innerHTML = '<p>Make your first move. I will explain every move here, with the exact squares and what to play next.</p>'; $('#pOpp').hidden = true; $('#pCoach').innerHTML = Brian.say('happy', Brian.pick('gs', Brian.L.gameStart)) + '<p class="muted">Make your first move. After every move Jabari grades it and explains why, including why the other moves were not played.</p>';
     $('#pReview').hidden = true; $('#pHint').disabled = false; $('#pTake').disabled = false;
     drawPlay();
     if (P.self) { $('#pCoach').innerHTML = Brian.say('happy', 'Play both sides, the way the greats train. Play the best move for whoever is on turn, and the board turns with you. I will explain the idea behind every move.'); setStatus('White to move.'); }
@@ -5100,7 +5124,7 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
     var side = mv.color === 'w' ? 'White' : 'Black', over = P.ch.game_over();
     jab('opponentMove', { from: mv.from, to: mv.to, kind: 'quiet', check: P.ch.in_check() && !P.ch.in_checkmate() });
     $('#pOpp').hidden = true;
-    $('#pCoach').innerHTML = Brian.say('happy', side + ' played ' + mv.san + '.') + teachHTML(before, mv, hist, 'Why ' + mv.san);
+    $('#pCoach').innerHTML = Brian.say('happy', side + ' played ' + mv.san + '.') + teachHTML(before, mv, hist, 'Why ' + mv.san); toNote($('#pCoach'));
     if (over) { P.color = P.ch.turn(); drawPlay(); endGame(); return; }
     P.color = P.ch.turn();
     setStatus((P.ch.in_check() ? 'Check! ' : '') + (P.color === 'w' ? 'White' : 'Black') + ' to move.');
@@ -5116,8 +5140,12 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
     P.spin = !P.spin; this.textContent = 'Auto-turn board: ' + (P.spin ? 'On' : 'Off');
     if (P.spin && P.view !== P.color && !P.over) spinTo(P.color);
   });
+  function toNote(host) {
+    var n = $('#pNote'), s = host && host.querySelector('.sec.teach'); if (!n || !s) return;
+    n.innerHTML = ''; n.appendChild(s); n.scrollTop = 0;
+  }
   function showCoach(r) {
-    r.hist = P.ch.history({ verbose: true }).slice(0, -1); P.lastR = r; $('#pCoach').innerHTML = coachPanel(r);
+    r.hist = P.ch.history({ verbose: true }).slice(0, -1); P.lastR = r; $('#pCoach').innerHTML = coachPanel(r); toNote($('#pCoach'));
     jab('judge', { same: r.same, key: r.key, mate: /#/.test(r.userMv.san) });
     P.log.push({ san: r.userMv.san, key: r.key, loss: r.loss });
     logHabit(r); save();
@@ -5151,7 +5179,7 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
     else if (n.kind === 'gift') { mood = 'smirk'; line = Brian.pick('og', Brian.L.oppGift); }
     else { mood = 'happy'; line = Brian.pick('oq', Brian.L.oppQuiet); }
     var h = Brian.say(mood, line) + '<h5 class="oh">They played ' + esc(n.san) + '</h5>' + n.bits.concat(n.tail).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + teachOpp(fen, mv, P.ch.history({ verbose: true }).slice(0, -1));
-    var host = $('#pOpp'); host.hidden = false; host.innerHTML = h;
+    var host = $('#pOpp'); host.hidden = false; host.innerHTML = h; toNote(host);
   }
   function endGame() {
     P.over = true; P.busy = false; P.sel = null; P.pre = null; P.preSel = null;
