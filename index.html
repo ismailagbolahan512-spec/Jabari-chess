@@ -305,6 +305,18 @@ button:not(.primary):not([aria-pressed]):hover { background: var(--info-bg); bor
 .bstage, .bstage[class] { background: linear-gradient(180deg, #bfe9ff 0%, #e6f6ff 60%, #d7f0b8 100%) !important; color: var(--fg); border: 2px solid #b9e3f8; border-bottom-width: 4px; border-radius: 20px; }
 .bstage::before { color: transparent; -webkit-text-stroke: 2px rgba(28,176,246,.35); }
 .bstage .bcap, .bstage .bcap span { color: var(--fg); }
+
+/* ---- bigger, structured teaching card ---- */
+.sec.teach { font-size: 1.05rem; line-height: 1.55; padding: 16px 18px; border: 2px solid #f1dd8a; border-left-width: 6px; border-radius: 18px; background: #fffbe6; }
+.sec.teach .thead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.sec.teach .tmv { font-family: var(--font-head); font-weight: 900; font-size: 1.5rem; background: var(--sun); color: #4b3800; border-radius: 12px; padding: 4px 12px; box-shadow: 0 3px 0 var(--sun-dk); }
+.sec.teach .ttl { font-size: .78rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.sec.teach h4 { font-size: 1.25rem; margin: 0; color: var(--fg); }
+.sec.teach .topen { margin-left: auto; background: var(--info-bg); color: var(--blue-dk); font-weight: 800; font-size: .85rem; padding: 4px 12px; border-radius: 99px; }
+.sec.teach h6 { margin: 14px 0 4px; font-size: .82rem; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; color: var(--accent-dk); }
+.sec.teach ul { margin: 0; padding-left: 20px; } .sec.teach li { margin: 0 0 6px; }
+.sec.teach ul.cands { list-style: none; padding: 0; } .sec.teach ul.cands li { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+.sec.teach ul.cands b { color: var(--blue-dk); font-size: 1.1rem; margin-right: 4px; }
 /* Piece art: cburnett set (Colin M. L. Burnett), from chessground, GPLv2+/CC-BY-SA */
 .pc { background: center / contain no-repeat; }
 .pc.wh.p { background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PHBhdGggZD0iTTIyLjUgOWMtMi4yMSAwLTQgMS43OS00IDQgMCAuODkuMjkgMS43MS43OCAyLjM4QzE3LjMzIDE2LjUgMTYgMTguNTkgMTYgMjFjMCAyLjAzLjk0IDMuODQgMi40MSA1LjAzLTMgMS4wNi03LjQxIDUuNTUtNy40MSAxMy40N2gyM2MwLTcuOTItNC40MS0xMi40MS03LjQxLTEzLjQ3IDEuNDctMS4xOSAyLjQxLTMgMi40MS01LjAzIDAtMi40MS0xLjMzLTQuNS0zLjI4LTUuNjIuNDktLjY3Ljc4LTEuNDkuNzgtMi4zOCAwLTIuMjEtMS43OS00LTQtNHoiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg=='); }
@@ -3440,7 +3452,7 @@ window.Chess = Chess;
     return bits.join(', ') + '.';
   }
 
-  function purpose(fenBefore, mv, hist) {
+  function purposeCore(fenBefore, mv, hist) {
     hist = hist || [];
     var color = mv.color, fenAfter = afterFen(fenBefore, mv), full = fullmove(fenBefore);
     if (!fenAfter) return null;
@@ -3571,7 +3583,74 @@ window.Chess = Chess;
     return { head: head, lines: lines, next: nextSteps(fenAfter, color) };
   }
 
-  root.Teacher = { purpose: purpose, plan: nextSteps };
+
+  /* ---- precise layer: opening name, exact squares unlocked, concrete next moves ---- */
+  var OPENINGS = [['e4', "King's Pawn Opening"], ['e4 e5', 'Open Game'], ['e4 e5 Nf3', "King's Knight Opening"], ['e4 e5 Nf3 Nc6', 'Open Game'], ['e4 e5 Nf3 Nc6 Bc4', 'Italian Game'], ['e4 e5 Nf3 Nc6 Bc4 Bc5', 'Giuoco Piano'], ['e4 e5 Nf3 Nc6 Bc4 Nf6', 'Two Knights Defence'], ['e4 e5 Nf3 Nc6 Bb5', 'Ruy Lopez'], ['e4 e5 Nf3 Nc6 d4', 'Scotch Game'], ['e4 e5 Nf3 Nf6', 'Petrov Defence'], ['e4 e5 f4', "King's Gambit"], ['e4 c5', 'Sicilian Defence'], ['e4 e6', 'French Defence'], ['e4 c6', 'Caro-Kann Defence'], ['e4 d5', 'Scandinavian Defence'], ['e4 d6', 'Pirc Defence'], ['d4', "Queen's Pawn Opening"], ['d4 d5', 'Closed Game'], ['d4 d5 c4', "Queen's Gambit"], ['d4 d5 c4 c6', 'Slav Defence'], ['d4 d5 c4 e6', "Queen's Gambit Declined"], ['d4 d5 c4 dxc4', "Queen's Gambit Accepted"], ['d4 d5 Bf4', 'London System'], ['d4 d5 Nf3 Nf6 Bf4', 'London System'], ['d4 Nf6', 'Indian Defence'], ['d4 Nf6 c4 g6', "King's Indian Defence"], ['c4', 'English Opening'], ['Nf3', 'Reti Opening']];
+  function openingName(hist, mv) {
+    var seq = hist.map(function (h) { return h.san; }).concat([mv.san]).map(function (x) { return x.replace(/[+#]/g, ''); });
+    if (seq.length > 10) return null;
+    var best = null, i;
+    for (i = 0; i < OPENINGS.length; i++) { var k = OPENINGS[i][0].split(' '); if (k.length <= seq.length && k.every(function (x, j) { return seq[j] === x; }) && (!best || k.length > best[0])) best = [k.length, OPENINGS[i][1]]; }
+    return best ? best[1] : null;
+  }
+  function reach(fen, color, sq) { try { return new Chess(withTurn(fen, color)).moves({ square: sq, verbose: true }).map(function (m) { return m.to; }); } catch (e) { return []; } }
+  function unlocks(fenBefore, fenAfter, mv) {
+    var color = mv.color, out = [], b = new Chess(fenBefore), a = new Chess(fenAfter), cap = [];
+    ['b', 'q', 'r'].forEach(function (t) {
+      sqs(b, color, t).forEach(function (p) {
+        if (p.sq === mv.from) return;
+        var bf = reach(fenBefore, color, p.sq), af = reach(fenAfter, color, p.sq);
+        var gain = af.filter(function (x) { return bf.indexOf(x) < 0; });
+        if (gain.length >= 2) cap.push({ g: gain.length, t: 'Your ' + NAME[t] + ' on ' + p.sq + ' can now go to ' + list(gain.slice(0, 5)) + (gain.length > 5 ? ' and more' : '') + '. Before this move it could not reach ' + (gain.length > 1 ? 'any of them' : 'it') + '.' });
+      });
+    });
+    cap.sort(function (x, y) { return y.g - x.g; }).slice(0, 3).forEach(function (c) { out.push(c.t); });
+    if (mv.piece === 'n' || mv.piece === 'b') {
+      var rs = reach(fenAfter, color, mv.to), tg = [];
+      rs.forEach(function (x) { var o = a.get(x); if (o && o.color !== color) tg.push(NAME[o.type] + ' on ' + x); });
+      out.push('From ' + mv.to + ' your ' + NAME[mv.piece] + ' covers ' + (rs.length > 6 ? rs.slice(0, 6).join(', ') + ' and ' + (rs.length - 6) + ' more squares' : list(rs)) + (tg.length ? ', and it attacks the ' + list(tg.slice(0, 2)) + '.' : '.'));
+    } else if (mv.piece === 'p' && !mv.captured) {
+      var at = pawnAttacks(mv.to, color);
+      if (at.length) out.push('This pawn now controls ' + list(at) + ', so an enemy piece landing there can be kicked away or taken.');
+    }
+    return out;
+  }
+  function candidates(fen, color) {
+    var ch, res = [], seen = {};
+    try { ch = new Chess(withTurn(fen, color)); } catch (e) { return []; }
+    var d = dev(fen, color), oppo = other(color);
+    ch.moves({ verbose: true }).forEach(function (m) {
+      var score = 0, why = '';
+      if (m.flags && /[kq]/.test(m.flags)) { score = 14; why = 'castles: the king gets safe and the rook comes towards the middle'; }
+      else if ((m.piece === 'n' || m.piece === 'b') && m.from[1] === homeRank(color) && (/[bg]/.test(m.from[0]) ? m.piece === 'n' : /[cf]/.test(m.from[0]) && m.piece === 'b')) {
+        var t = new Chess(ch.fen()); t.move({ from: m.from, to: m.to, promotion: 'q' });
+        var tf = t.fen(), safe = true, caps = new Chess(withTurn(tf, oppo)).moves({ verbose: true }).filter(function (x) { return x.to === m.to && x.captured; });
+        if (caps.some(function (x) { return VAL[x.piece] < VAL[m.piece]; }) || (caps.length && !isDefended(tf, m.to, color))) safe = false;
+        if (!safe) return;
+        var rs = reach(tf, color, m.to), ctr = rs.filter(function (x) { return CENTRE.indexOf(x) > -1; });
+        score = 6 + rs.length * .5 + ctr.length * 2;
+        var f7 = color === 'w' ? 'f7' : 'f2', bits = [];
+        if (rs.indexOf(f7) > -1 || (m.piece === 'b' && new Chess(withTurn(tf, color)).moves({ square: m.to, verbose: true }).some(function (x) { return x.to === f7; }))) { score += 2; bits.push('aims at ' + f7 + ' (the weakest square early on)'); }
+        if (ctr.length) bits.push('looks at the centre (' + list(ctr) + ')');
+        why = 'develops the ' + NAME[m.piece] + (bits.length ? ', ' + bits.join(', ') : ', ' + rs.length + ' squares of choice');
+      } else return;
+      var key = m.piece + m.from; if (seen[key] && seen[key].score >= score) return; seen[key] = { san: m.san, why: why, score: score };
+    });
+    for (var k in seen) res.push(seen[k]);
+    return res.sort(function (x, y) { return y.score - x.score; }).slice(0, 3);
+  }
+
+  function purpose(fenBefore, mv, hist) {
+    var t = purposeCore(fenBefore, mv, hist); if (!t) return null;
+    var fa = afterFen(fenBefore, mv);
+    try { t.open = openingName(hist || [], mv); } catch (e) { t.open = null; }
+    try { t.unlocks = unlocks(fenBefore, fa, mv); } catch (e) { t.unlocks = []; }
+    try { t.cands = candidates(fa, mv.color); } catch (e) { t.cands = []; }
+    return t;
+  }
+
+  root.Teacher = { purpose: purpose, plan: nextSteps, candidates: candidates };
+
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script><script>/* Jabari facial rig: an SVG character whose eyes, pupils, eyelids, brows, mouth, head, neck, body and hands are separate groups.
@@ -4658,13 +4737,20 @@ window.PUZZLES = window.PUZZLES.concat([{"id":"m1","lvl":1,"theme":"loose-pieces
     var id = 'r' + (++regN); REG[id] = r;
     return '<div class="bbtns"><button type="button" data-wn="' + id + '">Why not the other moves?</button></div><div class="wnout" id="wn-' + id + '"></div>' + askHTML(id);
   }
-  function teachHTML(fen, vm, hist, title) {
+  function teachHTML(fen, vm, hist, title, forUser) {
     var t = null; try { t = vm && window.Teacher ? Teacher.purpose(fen, vm, hist || []) : null; } catch (e) {}
     if (!t) return '';
-    return '<section class="sec teach"><h5>' + esc(title) + ': ' + esc(t.head) + '</h5>' + t.lines.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + (t.next ? '<p class="plan"><b>The plan:</b> ' + esc(t.next) + '</p>' : '') + '</section>';
+    var h = '<section class="sec teach"><div class="thead"><span class="tmv">' + esc(vm.san) + '</span><div><div class="ttl">' + esc(title) + '</div><h4>' + esc(t.head) + '</h4></div>' + (t.open ? '<span class="topen">' + esc(t.open) + '</span>' : '') + '</div>';
+    h += '<h6>The idea</h6>' + t.lines.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('');
+    if (t.unlocks && t.unlocks.length) h += '<h6>What it changes on the board</h6><ul>' + t.unlocks.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+    var cands = t.cands;
+    if (forUser) { try { cands = Teacher.candidates(forUser.fen, forUser.color); } catch (e) { cands = []; } }
+    if (cands && cands.length) h += '<h6>' + (forUser ? 'Good moves for you now' : 'Your next moves') + '</h6><ul class="cands">' + cands.map(function (c) { return '<li><b>' + esc(c.san) + '</b> ' + esc(c.why) + '</li>'; }).join('') + '</ul>';
+    if (t.next) h += '<p class="plan"><b>The plan:</b> ' + esc(t.next) + '</p>';
+    return h + '</section>';
   }
   function teachOpp(fen, mv, hist) {
-    try { var c = new Chess(fen), vm = c.move({ from: mv.from, to: mv.to, promotion: mv.promotion || 'q' }); return vm ? teachHTML(fen, vm, hist, 'What they are up to') : ''; } catch (e) { return ''; }
+    try { var c = new Chess(fen), vm = c.move({ from: mv.from, to: mv.to, promotion: mv.promotion || 'q' }); return vm ? teachHTML(fen, vm, hist, 'What your opponent is doing', { color: vm.color === 'w' ? 'b' : 'w', fen: c.fen() }) : ''; } catch (e) { return ''; }
   }
   function coachPanel(r) {
     var br = r._br || (r._br = Brian.reactJudge(r));
