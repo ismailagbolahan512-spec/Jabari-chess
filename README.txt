@@ -18,3 +18,5 @@ WHAT IS DIFFERENT FROM THE CLAUDE VERSION
 - Progress is saved in the browser (localStorage), per device. No cross-device sync.
 - The "Ask Jabari" box is hidden, because it needs Claude. Jabari's coaching, why-not explanations, walkthroughs and animated face all work without it.
 - Everything else (18 lessons, 76 puzzles, Play, Review, Plan, Jabari Lab) is identical.
+
+Chess piece artwork: cburnett set by Colin M. L. Burnett (GPLv2+ / CC BY-SA), as bundled in the chessground package.
